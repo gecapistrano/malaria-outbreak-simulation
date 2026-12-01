@@ -36,6 +36,8 @@
     squash: 0.45 + Math.random() * 0.9,      // each orbit is a differently shaped oval
     tilt: Math.random() * Math.PI,           // ...pointing in its own direction
     stiff: 0.16 + Math.random() * 0.08,      // how eagerly it follows (firm)
+    side: (Math.random() - 0.5) * 2,         // which side of the line it prefers (-1..1)
+    gap: 0.7 + Math.random() * 0.7,          // its own spacing factor in the line
     seed: Math.random() * 1000,
     red: i === 0,
     trail: [],
@@ -69,7 +71,7 @@
     if (lastX !== null) speed = speed * 0.82 + Math.hypot(mx - lastX, my - lastY) * 0.18;
     lastX = mx; lastY = my;
     const line = Math.min(1, Math.max(0, (speed - 1.2) / 7));
-    const lineEase = line * line * (3 - 2 * line);
+    const lineEase = 0.72 * line * line * (3 - 2 * line); // never fully rigid: keep some swirl
     let active = false;
     bugs.forEach((b, i) => {
       // orbit point around the cursor, wobbling; the orbit widens a little when the mouse rests
@@ -78,14 +80,18 @@
       const ox = Math.cos(b.ang) * r, oy = Math.sin(b.ang * 1.3) * r * b.squash;
       const cx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + Math.sin(t * 7 + b.seed) * 3;
       const cy = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + Math.cos(t * 9 + b.seed) * 3;
-      // line target: a spot behind the cursor on its own path, with a small sideways wobble
-      const back = (i + 1) * SPACING;
+      // line target: a spot behind the cursor on its path (uneven spacing), pushed sideways
+      // off the path by this mosquito's own drifting offset, so the line is a loose stream
+      const back = (i + 1) * SPACING * b.gap + Math.sin(t * 2.3 + b.seed) * 4;
       const [lx, ly] = pointBehind(back);
-      const wob = Math.sin(t * 11 + b.seed) * 2.5;
-      const tx = cx + (lx + wob - cx) * lineEase;
-      const ty = cy + (ly - wob - cy) * lineEase;
-      // firm spring towards the target + buzzing jitter (calmer while in line)
-      const jit = 1.1 - 0.6 * lineEase;
+      const [ax, ay] = pointBehind(back + 6);
+      let nx = -(ly - ay), ny = lx - ax;
+      const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;          // perpendicular to the path
+      const off = (b.side * 9 + Math.sin(t * 3.1 + b.seed) * 5) * (0.6 + 0.4 * (i + 1) / bugs.length);
+      const tx = cx + (lx + nx * off - cx) * lineEase;
+      const ty = cy + (ly + ny * off - cy) * lineEase;
+      // firm spring towards the target + buzzing jitter (stays lively while in line)
+      const jit = 1.1 + 0.3 * lineEase;
       b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
       b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
       b.x += b.vx; b.y += b.vy;

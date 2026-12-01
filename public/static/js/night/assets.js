@@ -7,7 +7,8 @@ import { RGBELoader } from "../../vendor/three/addons/loaders/RGBELoader.js";
 const BASE = "/static/assets/";
 
 export const CHARACTERS = ["man", "woman", "woman_casual", "woman_in_dress", "farmer"];
-const MODELS = ["vintage_oil_lamp", "Lantern_01", "wooden_bucket_01", "ceramic_pot", "planter_pot_clay",
+// Only models the scene actually uses (each must also be deployed: see .vercelignore).
+const MODELS = ["vintage_oil_lamp", "wooden_bucket_01", "ceramic_pot", "planter_pot_clay",
   "wicker_basket_01", "wooden_stool_01", "stone_fire_pit", "wooden_crate_01", "tree_stump_01", "fern_02"];
 const TEXTURES = ["thatch_roof_angled", "bamboo_wall_02", "brown_mud_leaves_01", "dirt", "weathered_planks"];
 

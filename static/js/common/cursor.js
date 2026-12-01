@@ -27,12 +27,14 @@
 
   const INK = "rgba(30, 26, 20, ", RED = "rgba(179, 18, 27, ";
   const TRAIL = 7;
-  const LEASH = 22; // max distance (px) a mosquito may lag behind the cursor
+  const LEASH = 42; // max distance (px) a mosquito may stray from the cursor
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
     ang: Math.random() * Math.PI * 2,
     spin: (0.9 + Math.random() * 1.6) * (Math.random() < 0.5 ? -1 : 1),
-    rad: 5 + Math.random() * 8,              // small orbit: stays close to the pointer
+    rad: 12 + Math.random() * 16,            // wider orbits: a looser cloud around the pointer
+    squash: 0.45 + Math.random() * 0.9,      // each orbit is a differently shaped oval
+    tilt: Math.random() * Math.PI,           // ...pointing in its own direction
     stiff: 0.16 + Math.random() * 0.08,      // how eagerly it follows (firm)
     seed: Math.random() * 1000,
     red: i === 0,
@@ -51,12 +53,13 @@
     for (const b of bugs) {
       // orbit point around the cursor, wobbling; the orbit widens a little when the mouse rests
       b.ang += b.spin * dt * (idle > 600 ? 0.6 : 1.4);
-      const r = b.rad * (idle > 600 ? 1.15 : 1);
-      const tx = mx + Math.cos(b.ang) * r + Math.sin(t * 7 + b.seed) * 1.5;
-      const ty = my + Math.sin(b.ang * 1.3) * r * 0.75 + Math.cos(t * 9 + b.seed) * 1.5;
-      // firm spring towards the orbit point + a light buzzing jitter
-      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.72 + (Math.random() - 0.5) * 0.5;
-      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.72 + (Math.random() - 0.5) * 0.5;
+      const r = b.rad * (idle > 600 ? 1.2 : 1) * (0.85 + 0.15 * Math.sin(t * 1.7 + b.seed)); // breathing radius
+      const ox = Math.cos(b.ang) * r, oy = Math.sin(b.ang * 1.3) * r * b.squash;
+      const tx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + Math.sin(t * 7 + b.seed) * 3;
+      const ty = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + Math.cos(t * 9 + b.seed) * 3;
+      // firm spring towards the orbit point + buzzing jitter
+      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.74 + (Math.random() - 0.5) * 1.1;
+      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.74 + (Math.random() - 0.5) * 1.1;
       b.x += b.vx; b.y += b.vy;
       // leash: never further than LEASH px from the cursor, even on fast drags
       const dx = b.x - mx, dy = b.y - my, dist = Math.hypot(dx, dy);

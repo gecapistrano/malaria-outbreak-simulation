@@ -6,10 +6,9 @@
 </script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/paper.css') }}">
 <link rel="preload" href="{{ url_for('static', filename='vendor/fonts/vt323-400.woff2') }}" as="font" type="font/woff2" crossorigin>
 {% endblock %}
-{% block body_class %}page-sim paper{% endblock %}
+{% block body_class %}page-sim{% endblock %}
 
 {# ---------- macros ---------- #}
 {% macro info(id, text) -%}

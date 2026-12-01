@@ -291,3 +291,88 @@ input:focus-visible + .track-sw { outline: 2px solid var(--blood); outline-offse
   .kicker.right { text-align: center; }
   .reset-all { margin-left: 0; }
 }
+
+/* ===================================================================
+   Documentation pages (How it works, Findings, Verification, About)
+   =================================================================== */
+.paper .doc { padding-top: var(--s6); }
+.paper .doc-head {
+  max-width: none; text-align: center; margin-bottom: var(--s6);
+  border-top: 3px solid var(--text); border-bottom: 1px solid var(--text);
+  box-shadow: 0 4px 0 -3px var(--text); padding: var(--s3) 0 var(--s4);
+}
+.paper .doc-head .eyebrow { color: var(--blood); font: 700 11.5px/1 var(--serif); letter-spacing: .26em; margin-bottom: var(--s3); }
+.paper .doc-head h1 {
+  font: 900 clamp(32px, 4.6vw, 60px)/1.02 var(--font-display); text-transform: uppercase; letter-spacing: .005em;
+  max-width: 1000px; margin: 0 auto;
+}
+.paper .doc-head p { font: italic 400 clamp(16px, 1.6vw, 20px)/1.5 var(--serif); color: var(--muted); max-width: 760px; margin: var(--s3) auto 0; }
+.paper .doc h2 {
+  display: flex; align-items: center; gap: var(--s3);
+  font: 700 12px/1 var(--serif); letter-spacing: .24em; text-transform: uppercase; color: var(--text); margin-bottom: var(--s4);
+}
+.paper .doc h2::after { content: ""; flex: 1; height: 1px; background: var(--text); }
+.paper .doc section + section { margin-top: var(--s7); }
+
+/* cards become framed newspaper boxes */
+.paper .card {
+  background: var(--surface); border: 1px solid var(--text); border-radius: 0; box-shadow: none; padding: var(--s4) var(--s5);
+}
+.paper .doc .card p { font-size: 15.5px; line-height: 1.6; }
+.paper .eyebrow { color: var(--blood); font-family: var(--serif); letter-spacing: .2em; }
+.paper .muted { color: var(--muted); }
+.paper code { font-size: 13px; background: rgba(30, 26, 20, .07); padding: 1px 5px; border-radius: 2px; }
+.paper .btn {
+  background: transparent; color: var(--blood); border: 2px solid var(--blood); outline: 1px solid var(--blood); outline-offset: 3px;
+  border-radius: 0; font: 700 13px/1 var(--serif); letter-spacing: .16em; text-transform: uppercase; padding: 12px 18px; transform: rotate(-1.5deg);
+}
+.paper .btn:hover { background: var(--blood); color: var(--paper); }
+.paper .btn:disabled { opacity: .5; transform: none; }
+
+/* how it works */
+.paper .comp h3 { font: 900 17px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.paper .comp p { font-size: 14.5px; }
+.paper .eq {
+  background: var(--surface); border: 1px solid var(--text); border-left: 4px solid var(--text); border-radius: 0;
+  color: var(--text); font-size: 14px;
+}
+.paper .list li { font-size: 15px; color: var(--muted); }
+.paper .list li b { color: var(--blood); font-family: var(--font-mono); font-size: 18px; font-weight: 400; }
+
+/* findings */
+.paper .finding .big { font: 900 clamp(42px, 5.4vw, 66px)/1 var(--font-display); color: var(--text); }
+.paper .finding .big small { font: 700 15px var(--serif); color: var(--muted); }
+.paper .finding.hot .big { color: var(--blood); }
+.paper .finding.gold .big { color: var(--c-i); }
+.paper .finding.blue .big { color: var(--c-h); }
+.paper .finding h3 { font: 700 13px/1.3 var(--serif); letter-spacing: .14em; text-transform: uppercase; margin-top: var(--s3); }
+.paper .finding p { font: italic 15px/1.5 var(--serif); }
+.paper #findings { gap: 0; border: 1px solid var(--text); }
+.paper #findings .card { border: 0; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 0 -1px -1px 0; background: transparent; }
+.paper .toolbar label { font-family: var(--serif); color: var(--muted); }
+.paper .doc .charts .card { background: transparent; border: 0; border-top: 2px solid var(--text); padding: var(--s3) 0 0; }
+.paper .doc .chart-head h3 { font: 900 16px/1.2 var(--font-display); text-transform: uppercase; }
+.paper .doc table { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.paper .doc th { color: var(--text); border-bottom: 2px solid var(--text); font-family: var(--serif); }
+.paper .doc td { border-bottom: 1px solid var(--line); }
+.paper .doc tbody tr:nth-child(even) td { background: rgba(30, 26, 20, .035); }
+.paper .doc tbody tr:hover td { background: rgba(179, 18, 27, .06); }
+
+/* verification */
+.paper .vt { border-bottom: 1px solid var(--line-2); }
+.paper .vt summary { font-size: 15.5px; }
+.paper .vt .id { font-family: var(--font-mono); font-size: 20px; font-weight: 400; color: var(--blood); }
+.paper .vt .detail { color: var(--muted); }
+.paper .status-pill { border-radius: 0; font: 700 11px/1 var(--serif); letter-spacing: .16em; padding: 5px 8px; transform: rotate(-2deg); }
+.paper .status-pill.pass { color: var(--ok); border: 2px solid var(--ok); background: transparent; }
+.paper .status-pill.fail { color: var(--blood); border: 2px solid var(--blood); background: transparent; }
+.paper .pass { color: var(--ok); } .paper .fail { color: var(--blood); }
+
+/* about */
+.paper .team .card h3 { font: 900 18px/1.2 var(--font-display); text-transform: uppercase; }
+.paper .team .card p { font: italic 15px/1.5 var(--serif); }
+.paper .refs { font-size: 14.5px; color: var(--text); }
+.paper .refs a { color: var(--text); text-decoration-color: var(--blood); }
+.paper .doc > .card + section, .paper .doc > .grid + section { margin-top: var(--s7); }
+.paper .card.grid { align-content: start; }
+.paper .credits { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); font-size: 14.5px; }

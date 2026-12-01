@@ -37,11 +37,11 @@
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
     ang: Math.random() * Math.PI * 2,
-    spin: (0.35 + Math.random() * 0.45) * (Math.random() < 0.5 ? -1 : 1), // slow, lazy circling
+    spin: (0.6 + Math.random() * 0.8) * (Math.random() < 0.5 ? -1 : 1), // medium circling
     rad: 12 + Math.random() * 16,            // wider orbits: a looser cloud around the pointer
     squash: 0.45 + Math.random() * 0.9,      // each orbit is a differently shaped oval
     tilt: Math.random() * Math.PI,           // ...pointing in its own direction
-    stiff: 0.035 + Math.random() * 0.02,     // gentle pull: glides towards its spot
+    stiff: 0.15 + Math.random() * 0.07,      // firm pull: responsive to the cursor
     head: 0,                                 // facing direction, turned smoothly
     side: (Math.random() - 0.5) * 2,         // which side of the line it prefers (-1..1)
     gap: 0.7 + Math.random() * 0.7,          // its own spacing factor in the line
@@ -104,17 +104,17 @@
       const off = (b.side * 9 + Math.sin(t * 1.6 + b.seed) * 5) * (0.6 + 0.4 * (i + 1) / bugs.length);
       const tx = cx + (lx + nx * off - cx) * lineEase;
       const ty = cy + (ly + ny * off - cy) * lineEase;
-      // gentle spring with momentum: they glide and overshoot a little, like something flying
-      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.9;
-      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.9;
-      const sp = Math.hypot(b.vx, b.vy), MAXV = 7;                      // no darting
+      // firm spring (responsive) with smooth motion: no random kicks, so it flies instead of crawling
+      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.76;
+      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.76;
+      const sp = Math.hypot(b.vx, b.vy), MAXV = 16;                     // fast enough to keep up
       if (sp > MAXV) { b.vx *= MAXV / sp; b.vy *= MAXV / sp; }
       b.x += b.vx; b.y += b.vy;
       // turn smoothly towards the flight direction (no flipping back and forth)
       if (sp > 0.05) {
         let d = Math.atan2(b.vy, b.vx) - b.head;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        b.head += d * 0.12;
+        b.head += d * 0.25; // turns quickly but smoothly
       }
       // leash: never further than its place in the line (or the cloud size) from the cursor
       const leash = LEASH + back * lineEase;

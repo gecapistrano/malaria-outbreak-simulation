@@ -71,6 +71,12 @@ def index():
     return render_template("index.html", defaults=mm.Params().__dict__)
 
 
+@app.route("/classic")
+def classic():
+    """The original single-page demo, kept unchanged as a fallback."""
+    return render_template("classic.html", defaults=mm.Params().__dict__)
+
+
 @app.post("/api/simulate")
 def api_simulate():
     p = params_from(request.get_json(force=True, silent=True) or {})

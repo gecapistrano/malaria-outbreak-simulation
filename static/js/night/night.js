@@ -113,6 +113,12 @@ export function createNightVillage(container, { onReady } = {}) {
   const badge = el("div", "stage-badge", "");
   card.hidden = true;
   container.append(loader, hud, tools, nav, navHint, card, legend, badge);
+  // The mouse wheel over the 3D view zooms the camera instead of scrolling the page:
+  // tell the smooth-scroll library (Lenis) to leave wheel/touch events here alone, and stop
+  // the browser's own scroll too (OrbitControls handles the zoom).
+  container.setAttribute("data-lenis-prevent", "");
+  const stopScroll = (e) => e.preventDefault();
+  container.addEventListener("wheel", stopScroll, { passive: false });
   nav.addEventListener("click", (e) => {
     const z = e.target.closest("button")?.dataset.z;
     if (z === "in") zoomBy(0.75);
@@ -336,6 +342,7 @@ export function createNightVillage(container, { onReady } = {}) {
 
   function dispose() {
     cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose();
+    container.removeAttribute("data-lenis-prevent"); container.removeEventListener("wheel", stopScroll);
     if (intro && intro.running) intro.skip();
     renderer.dispose(); renderer.forceContextLoss();
     [renderer.domElement, loader, hud, tools, nav, navHint, card, legend, badge].forEach((n) => n.remove());

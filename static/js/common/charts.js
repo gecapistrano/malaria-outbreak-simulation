@@ -21,7 +21,7 @@ function niceMax(v) {
 }
 
 export function createChart(host, opts = {}) {
-  const { markers = false, onSeek = null, height = 280 } = opts;
+  const { markers = false, onSeek = null, height = 280, digits = 1 } = opts;
   let xlabel = opts.xlabel || "Day";
   let xfmt = opts.xfmt || ((v) => fmt(v, 0));
   const svg = host.querySelector("svg");
@@ -30,7 +30,21 @@ export function createChart(host, opts = {}) {
   const H = height, m = { l: 52, r: 16, t: 12, b: 38 };
   let W = svg.clientWidth || 600;
 
-  const gAxes = el("g"), gPaths = el("g"), gMarks = el("g");
+  const gAxes = el("g"), gAreas = el("g"), gPaths = el("g"), gMarks = el("g");
+  const defs = el("defs");
+  const uid = Math.random().toString(36).slice(2, 8);
+  svg.append(defs, gAreas);
+  const areas = new Map();
+  /** A diagonal hatch pattern in the series colour (printed-chart look). */
+  function hatch(color) {
+    const id = `hatch-${uid}-${color.replace(/[^\w]/g, "")}`;
+    if (!defs.querySelector("#" + id)) {
+      const p = el("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+      p.append(el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: color, "stroke-width": 1.4, opacity: 0.55 }));
+      defs.append(p);
+    }
+    return `url(#${id})`;
+  }
   const cursor = el("line", { stroke: COLORS.text, "stroke-width": 1, "stroke-dasharray": "3 4", visibility: "hidden" });
   const gDots = el("g");
   const hover = el("line", { stroke: COLORS.axis, "stroke-width": 1, visibility: "hidden" });
@@ -50,6 +64,11 @@ export function createChart(host, opts = {}) {
 
   function drawAxes(d) {
     let g = "";
+    // light vertical rules: printed graph paper
+    for (let i = 0; i <= 12; i++) {
+      const x = m.l + ((W - m.l - m.r) * i) / 12;
+      g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${COLORS.grid}" stroke-width="0.6"/>`;
+    }
     for (let i = 0; i <= 5; i++) {
       const v = (d.ymax * i) / 5, y = Y(v, d);
       g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${COLORS.grid}"/>`;
@@ -74,6 +93,8 @@ export function createChart(host, opts = {}) {
       let p = "";
       for (let i = 0; i < d.x.length; i++) p += (i ? "L" : "M") + X(d.x[i], d).toFixed(1) + "," + Y(ys[i], d).toFixed(1);
       paths.get(s.key).setAttribute("d", p);
+      const a = areas.get(s.key);
+      if (a && d.x.length) a.setAttribute("d", p + `L${X(d.x[d.x.length - 1], d).toFixed(1)},${H - m.b}L${X(d.x[0], d).toFixed(1)},${H - m.b}Z`);
       if (markers) for (let i = 0; i < d.x.length; i++)
         marks += `<circle cx="${X(d.x[i], d)}" cy="${Y(ys[i], d)}" r="4" fill="${s.color}" stroke="${COLORS.surface}" stroke-width="2"/>`;
     }
@@ -96,6 +117,12 @@ export function createChart(host, opts = {}) {
   function setStyles(series) {
     styles = series.map((s) => ({ ...(STYLE[s.key] || {}), ...s }));
     for (const [k, p] of paths) if (!styles.find((s) => s.key === k)) { p.remove(); paths.delete(k); }
+    for (const [k, a] of areas) if (!styles.find((s) => s.key === k && s.fill)) { a.remove(); areas.delete(k); }
+    for (const s of styles) {
+      if (!s.fill || areas.has(s.key)) continue;
+      const a = el("path", { fill: hatch(s.color), stroke: "none" });
+      areas.set(s.key, a); gAreas.append(a);
+    }
     for (const s of styles) {
       let p = paths.get(s.key);
       if (!p) { p = el("path", { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" }); paths.set(s.key, p); gPaths.append(p); }
@@ -160,7 +187,7 @@ export function createChart(host, opts = {}) {
     hover.setAttribute("y1", m.t); hover.setAttribute("y2", H - m.b);
     hover.setAttribute("visibility", "visible");
     tip.innerHTML = `<b>${xlabel} ${xfmt(d.x[i])}</b>` + styles.map((s) =>
-      `<div><i style="background:${s.color}"></i>${s.label}: ${fmt(d.ys[s.key][i], 1)}</div>`).join("");
+      `<div><i style="background:${s.color}"></i>${s.label}: ${fmt(d.ys[s.key][i], digits)}</div>`).join("");
     tip.style.display = "block";
     const hr = host.getBoundingClientRect();
     tip.style.left = Math.min(e.clientX - hr.left + 14, hr.width - tip.offsetWidth - 8) + "px";

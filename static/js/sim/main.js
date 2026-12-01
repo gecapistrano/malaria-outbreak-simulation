@@ -1,4 +1,5 @@
-// Simulator page: controls -> /api/simulate -> KPIs, timeline, morphing charts, table.
+// Simulator page: controls -> /api/simulate -> stat boxes, summary sentence, village,
+// morphing charts and the day-by-day record. All numbers come from malaria_model.py.
 
 import { simulate, rememberParams } from "../common/api.js";
 import { createChart } from "../common/charts.js";
@@ -7,6 +8,7 @@ import { bindControls, readParams } from "./controls.js";
 import { renderKpis } from "./kpis.js";
 import { renderTable, highlightRow, downloadCsv } from "./table.js";
 import { createTimeline } from "./timeline.js";
+import { summarySentence } from "./summary.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -15,18 +17,25 @@ const timeline = createTimeline({
   speed: $("#tl_speed"), season: $("#tl_season"), status: $("#tl_status"),
 });
 const seek = (day) => timeline.seek(day);
-const humans = createChart($("#c_humans"), { onSeek: seek });
-const mosq = createChart($("#c_mosq"), { onSeek: seek });
+const humans = createChart($("#c_humans"), { onSeek: seek, digits: 0 });
+const mosq = createChart($("#c_mosq"), { onSeek: seek, digits: 0 });
 
-let village = null;
+let village = null, last = null, lastWhole = -1;
 timeline.on((day) => {
   humans.setCursor(day);
   mosq.setCursor(day);
   highlightRow($("#tbl"), day);
   if (village) village.setDay(day);
+  // plain-language sentence and photo caption change once per whole day
+  const whole = Math.round(day);
+  if (last && whole !== lastWhole) {
+    lastWhole = whole;
+    $("#summary").innerHTML = summarySentence(last, day);
+    $("#photo_caption").innerHTML = `<b>Fig. 2.</b> The village at dusk, day ${whole.toLocaleString()}.`;
+  }
 });
 
-let last = null, running = false, queued = false, timer = 0, prevDays = null, first = true;
+let running = false, queued = false, timer = 0, prevDays = null, first = true;
 
 // The 3D village is optional: if WebGL or the module fails, the charts still work.
 import("../three/village.js")
@@ -47,7 +56,8 @@ function render(d) {
   if (d.params.relapse) hs.push({ key: "R", values: se.R });
   humans.update(se.t, hs);
   mosq.update(se.t, [{ key: "Hm", values: se.Hm }, { key: "Im", values: se.Im }]);
-  renderTable($("#tbl"), d);
+  renderTable($("#tbl"), d, $("#tbl_every").value);
+  lastWhole = -1;
   // a new run length jumps the clock to the end; other edits keep the current day
   timeline.setData(d, { toEnd: prevDays !== null && prevDays !== d.params.days });
   prevDays = d.params.days;
@@ -65,8 +75,8 @@ function render(d) {
       io.observe($("#timeline"));
     }
   }
-  $("#limit_note").textContent = d.limited_steps > 0
-    ? `Illness lasts one day at the textbook recovery rate (outflow limited on ${fmt(d.limited_steps, 0)} of ${fmt(d.params.days, 0)} steps). Raise "Days sick" under Advanced for longer illnesses.`
+  $("#limit_note").innerHTML = d.limited_steps > 0
+    ? `With the standard settings each sickness lasts about one day.<span class="tech"> (Outflow limited on ${fmt(d.limited_steps, 0)} of ${fmt(d.params.days, 0)} steps because γ + ι + δ + d &gt; 1.)</span> Change it under “More settings”.`
     : "";
 }
 
@@ -81,7 +91,7 @@ async function run() {
     rememberParams(p);
     render(last);
   } catch (err) {
-    $("#limit_note").textContent = "Could not reach the simulation server. Is python app.py running?";
+    $("#limit_note").textContent = "Could not reach the simulation. Is python app.py running?";
     console.error(err);
   } finally {
     running = false;
@@ -101,10 +111,11 @@ const deepDay = qs.has("day") && Number.isFinite(+qs.get("day")) ? +qs.get("day"
 const deepPreset = document.querySelector(`[data-preset="${CSS.escape(qs.get("preset") || "")}"]`);
 
 $("#csv").addEventListener("click", () => last && downloadCsv(last));
-$("#tbl_more").addEventListener("click", (e) => {
-  const all = $("#tbl").classList.toggle("all");
-  e.currentTarget.setAttribute("aria-expanded", all ? "true" : "false");
-  e.currentTarget.textContent = all ? "Show fewer rows" : "Show all rows";
+$("#tbl_every").addEventListener("change", (e) => {
+  if (!last) return;
+  renderTable($("#tbl"), last, e.target.value);
+  highlightRow($("#tbl"), timeline.day);
 });
+$("#print_filter").addEventListener("change", (e) => $("#stage").classList.toggle("print", e.target.checked));
 
 if (deepPreset) deepPreset.click(); else run();

@@ -1,4 +1,5 @@
-// Sidebar controls: read/write values, live labels, scenario presets.
+// The settings form: read/write values, plain-language value labels, "default" ticks,
+// per-setting reset, scenario presets and the "show technical terms" switch.
 // Values and presets are the same as the original page (classic.html).
 
 const $ = (s) => document.querySelector(s);
@@ -44,15 +45,43 @@ export function setControls(v) {
   syncLabels();
 }
 
+/** Value as a person would say it, compared with the default. */
+function relative(id) {
+  const el = document.getElementById(id), v = +el.value, d = +DEFAULTS[id];
+  if (Math.abs(v - d) < 1e-9) return "normal";
+  if (d === 0) return v === 0 ? "none" : "";
+  const r = v / d;
+  if (r === 0) return "none";
+  if (r < 1) return r <= 0.55 ? `${Math.round(100 - 100 * r)}% less` : `${Math.round(100 - 100 * r)}% less`;
+  return r >= 1.95 ? `${(Math.round(r * 10) / 10).toLocaleString()}× normal` : `${Math.round(100 * r - 100)}% more`;
+}
+
 export function syncLabels() {
   const set = (id, text) => { const o = document.getElementById("o_" + id); if (o) o.textContent = text; };
-  set("days", (+$("#days").value).toLocaleString());
-  set("beta", (+$("#beta").value).toFixed(2));
-  set("iota", (+$("#iota").value).toFixed(3));
-  set("sickdays", $("#sickdays").value === "1" ? "1 (textbook)" : $("#sickdays").value);
-  set("mb", (+$("#mb").value).toFixed(3));
-  set("md", (+$("#md").value).toFixed(3));
+  const days = +$("#days").value;
+  set("days", days >= 365 ? `${days.toLocaleString()} (${(days / 365).toFixed(1)} yrs)` : days.toLocaleString());
+  set("beta", relative("beta"));
+  set("iota", relative("iota"));
   set("nets", Math.round(+$("#nets").value * 100) + "%");
+  set("sickdays", $("#sickdays").value === "1" ? "1 day" : $("#sickdays").value + " days");
+  set("mb", relative("mb"));
+  set("md", relative("md"));
+  // technical values next to the plain ones
+  document.querySelectorAll(".ctrl[data-default]").forEach((c) => {
+    const input = c.querySelector("input[type=range]");
+    const changed = Math.abs(+input.value - +c.dataset.default) > 1e-9;
+    c.querySelector(".reset-one").classList.toggle("changed", changed);
+    const o = c.querySelector("output");
+    if (document.body.classList.contains("show-tech") && ["beta", "iota", "mb", "md"].includes(input.id)) o.textContent += ` · ${(+input.value).toFixed(3)}`;
+  });
+}
+
+function placeTicks() {
+  document.querySelectorAll(".ctrl[data-default]").forEach((c) => {
+    const input = c.querySelector("input[type=range]");
+    const pct = (+c.dataset.default - +input.min) / (+input.max - +input.min);
+    c.querySelector(".track").style.setProperty("--pct", Math.max(0, Math.min(1, pct)));
+  });
 }
 
 function markPreset(name) {
@@ -68,10 +97,18 @@ function markPreset(name) {
  * onApply(): a preset or Reset was chosen (caller runs at once).
  */
 export function bindControls({ onEdit, onApply }) {
-  document.querySelectorAll("#controls input, #controls select").forEach((el) => {
+  document.querySelectorAll("#controls input:not(#tech_toggle), #controls select").forEach((el) => {
     const h = () => { markPreset(null); syncLabels(); onEdit(); };
     el.addEventListener("input", h);
     el.addEventListener("change", h);
+  });
+  document.querySelectorAll(".reset-one").forEach((b) => {
+    b.addEventListener("click", () => {
+      const id = b.dataset.reset;
+      setControls({ [id]: DEFAULTS[id] });
+      markPreset(null);
+      onEdit();
+    });
   });
   document.querySelectorAll("[data-preset]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -85,6 +122,18 @@ export function bindControls({ onEdit, onApply }) {
     markPreset("base200");
     onApply();
   });
+  const tech = $("#tech_toggle");
+  if (tech) {
+    try { tech.checked = localStorage.getItem("malaria.tech") === "1"; } catch (_) { /* storage blocked */ }
+    const apply = () => {
+      document.body.classList.toggle("show-tech", tech.checked);
+      try { localStorage.setItem("malaria.tech", tech.checked ? "1" : "0"); } catch (_) { /* ignore */ }
+      syncLabels();
+    };
+    tech.addEventListener("change", apply);
+    apply();
+  }
+  placeTicks();
   setControls(DEFAULTS);
   markPreset("base200");
 }

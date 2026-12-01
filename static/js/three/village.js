@@ -22,9 +22,14 @@ const MAX_MOSQ = 3000;
 const HUTS = 100;
 const RADIUS = 19;
 
+// Same group colours as the page (read from the CSS tokens), lifted a little so they stay
+// readable at dusk. Figures use an unlit material so the colour is exactly the legend's.
+const css = getComputedStyle(document.body);
+const tok = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+const lift = (hex, k) => new THREE.Color(hex).lerp(new THREE.Color("#ffffff"), k);
 const COL = {
-  H: new THREE.Color("#56b4e9"), S: new THREE.Color("#ff5a4e"),
-  I: new THREE.Color("#f0b429"), R: new THREE.Color("#cc79a7"),
+  H: lift(tok("--c-h", "#56b4e9"), 0.22), S: lift(tok("--c-s", "#ff5a4e"), 0.12),
+  I: lift(tok("--c-i", "#f0b429"), 0.25), R: lift(tok("--c-r", "#cc79a7"), 0.22),
 };
 const GROUND_DRY = new THREE.Color("#3a3524"), GROUND_WET = new THREE.Color("#22402a");
 const FOG_DRY = new THREE.Color("#5b3f4a"), FOG_WET = new THREE.Color("#334751");
@@ -131,7 +136,7 @@ export function createVillage(container, { onReady } = {}) {
   // ---------- villagers ----------
   const body = new THREE.CapsuleGeometry(0.17, 0.38, 3, 8);
   body.translate(0, 0.36, 0);
-  const people = new THREE.InstancedMesh(body, new THREE.MeshLambertMaterial({ color: "#ffffff" }), MAX_PEOPLE);
+  const people = new THREE.InstancedMesh(body, new THREE.MeshBasicMaterial({ color: "#ffffff" }), MAX_PEOPLE);
   const halos = new THREE.InstancedMesh(new THREE.TorusGeometry(0.17, 0.035, 6, 18), new THREE.MeshBasicMaterial({ color: "#ffffff" }), MAX_PEOPLE);
   const ringMat = new THREE.MeshBasicMaterial({ color: COL.S, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
   const rings = new THREE.InstancedMesh(new THREE.RingGeometry(0.34, 0.46, 24), ringMat, MAX_PEOPLE);
@@ -168,11 +173,11 @@ export function createVillage(container, { onReady } = {}) {
   legend.setAttribute("aria-hidden", "true");
   legend.innerHTML = `
     <span><i class="lg-h"></i>Healthy</span>
-    <span><i class="lg-s"></i>Sick · lying, red ring</span>
-    <span><i class="lg-i"></i>Immune · halo</span>
-    <span class="lg-r-wrap" hidden><i class="lg-r"></i>Remission</span>
+    <span><i class="lg-s"></i>Sick · lying down, red ring</span>
+    <span><i class="lg-i"></i>Immune · gold halo</span>
+    <span class="lg-r-wrap" hidden><i class="lg-r"></i>May fall sick again</span>
     <span><i class="lg-m"></i>Mosquito</span>
-    <span><i class="lg-mi"></i>Infected</span>
+    <span><i class="lg-mi"></i>Carrying malaria</span>
     <span class="lg-scale" hidden></span>`;
   const hint = document.createElement("div");
   hint.className = "stage-hint";
@@ -252,7 +257,7 @@ export function createVillage(container, { onReady } = {}) {
     swarm.set(dots, k);
     const sc = legend.querySelector(".lg-scale");
     sc.hidden = st.M <= MAX_MOSQ;
-    if (!sc.hidden) sc.textContent = `1 dot ≈ ${fmt(st.M / MAX_MOSQ, 0)} mosquitoes`;
+    if (!sc.hidden) sc.textContent = `each dot ≈ ${fmt(st.M / MAX_MOSQ, 0)} mosquitoes`;
     // season
     wet = p.seasonal ? (1 + Math.cos((2 * Math.PI * day) / 365 + 1)) / 2 : 0.3;
     sky.uniforms.uWet.value = wet;

@@ -451,6 +451,8 @@ function smoothScroll() {
 
 let idle = { loops: [] };
 function init() {
+  // ?skiphero=1 opens straight on the simulator (handy for presenting)
+  if (/[?&]skiphero=1/.test(location.search)) { document.body.classList.add("no-hero"); return; }
   if (!gsap || !ScrollTrigger) { document.body.classList.remove("on-paper"); return; }
   gsap.registerPlugin(ScrollTrigger, window.MotionPathPlugin);
   const legs = build();
@@ -474,10 +476,17 @@ function init() {
     return;
   }
   idle = idleLoops(legs);
-  scrollStory(legs, idle.wing);
+  // Deep links (#sim, ?preset=...) open straight on the simulator: the pinned fly-away would
+  // fight the browser's anchor jump, so the hero stays a still, living plate in that case.
+  const deep = location.hash.length > 1 || /[?&](preset|day)=/.test(location.search);
+  if (deep) {
+    const t = location.hash ? document.querySelector(location.hash) : $("#sim");
+    if (t) requestAnimationFrame(() => t.scrollIntoView());
+  } else {
+    scrollStory(legs, idle.wing);
+  }
   const sub = $(".hl-sub-text");
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => decode(sub, "SIMULATION"));
-  // re-measure once fonts and layout have settled
   window.addEventListener("load", () => ScrollTrigger.refresh());
 }
 

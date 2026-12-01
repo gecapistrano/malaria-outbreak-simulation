@@ -1,0 +1,141 @@
+/* Hero: vintage newspaper plate. Limited palette: paper, ink, sepia; red only for blood + title. */
+
+/* The nav floats over the hero on this page, in ink-on-paper colours while the paper is showing. */
+.page-sim .nav { position: fixed; left: 0; right: 0; }
+body.on-paper .nav { background: rgba(239, 230, 210, .72); border-bottom-color: rgba(30, 26, 20, .22); }
+body.on-paper .brand, body.on-paper .nav-links a { color: var(--ink); }
+body.on-paper .brand b, body.on-paper .brand-mark { color: var(--blood-deep); }
+body.on-paper .nav-links a:hover { background: rgba(30, 26, 20, .07); }
+body.on-paper .nav-links a[aria-current="page"] { background: rgba(30, 26, 20, .09); box-shadow: inset 0 -2px 0 var(--blood-deep); }
+.nav, .brand, .nav-links a { transition: background .35s, color .35s, border-color .35s; }
+
+.hero {
+  position: relative; height: 100vh; height: 100svh; min-height: 600px;
+  background: var(--paper); color: var(--ink); overflow: hidden;
+}
+.hero-pin { position: absolute; inset: 0; overflow: hidden; }
+
+/* aged paper: static grain + foxed edges (never animated) */
+.paper {
+  position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(107, 85, 54, .26) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply; opacity: .55;
+}
+.paper::after { /* faint centre fold */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(30, 26, 20, .08) 20%, rgba(30, 26, 20, .08) 80%, transparent);
+}
+
+/* ---------- masthead + headline ---------- */
+.hero-copy {
+  position: absolute; z-index: 4; left: 0; right: 0; top: 76px;
+  max-width: 1280px; margin: 0 auto; padding: 0 var(--s5); text-align: center;
+}
+.masthead {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s3);
+  font: 600 11px/1 Georgia, "Times New Roman", serif; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink); padding: 8px 0;
+  border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink);
+  box-shadow: 0 4px 0 -3px var(--ink);
+}
+.masthead .mh-c { color: var(--blood-deep); }
+.headline { margin: clamp(12px, 2.2vh, 26px) 0 0; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.4vh, 14px); }
+.hl-title {
+  display: block; font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(46px, 9.2vw, 148px); line-height: .88; letter-spacing: -.012em;
+  color: var(--blood-deep);
+  /* slight print misregistration */
+  text-shadow: 2px 1px 0 rgba(30, 26, 20, .16), -1px 0 0 rgba(179, 18, 27, .35);
+  animation: ink-flicker 7s linear infinite;
+}
+/* soft, irregular dips (~4 per 7 s, never full-off) */
+@keyframes ink-flicker {
+  0%, 6%, 7.6%, 31%, 33.4%, 58%, 59.4%, 83%, 85.4%, 100% { opacity: 1; filter: none; }
+  6.8% { opacity: .74; filter: saturate(.7); }
+  31.8% { opacity: .86; }
+  32.6% { opacity: .7; filter: saturate(.75); }
+  58.7% { opacity: .82; }
+  83.8% { opacity: .76; }
+  84.6% { opacity: .93; }
+}
+.hl-sub {
+  position: relative; display: inline-block; overflow: hidden;
+  font-family: var(--font-mono); font-size: clamp(20px, 2.5vw, 34px); line-height: 1;
+  letter-spacing: .62em; padding: 6px 4px 6px calc(14px + .62em);
+  background: var(--ink); color: var(--paper);
+}
+.hl-sub::after { /* scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(239, 230, 210, .09) 0 1px, transparent 1px 3px);
+}
+.hl-sub::before { /* brief glitch slice every ~6 s */
+  content: attr(data-text); position: absolute; inset: 0; padding: inherit; letter-spacing: inherit;
+  color: #ff8f86; background: var(--ink); opacity: 0;
+  clip-path: inset(38% 0 44% 0); animation: glitch 6.2s steps(1) infinite 2s;
+}
+@keyframes glitch {
+  0%, 91%, 100% { opacity: 0; transform: none; }
+  92% { opacity: 1; transform: translateX(4px); clip-path: inset(38% 0 44% 0); }
+  93% { opacity: 1; transform: translateX(-3px); clip-path: inset(62% 0 18% 0); }
+  94% { opacity: 0; }
+}
+
+/* ---------- illustration ---------- */
+.plate { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; top: clamp(230px, 36vh, 380px); }
+.plate svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ---------- foot: caption, stamp, scroll cue ---------- */
+.hero-foot {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(14px, 3vh, 30px);
+  max-width: 1280px; margin: 0 auto; padding: 0 var(--s5);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s5);
+}
+.caption {
+  margin: 0; max-width: 360px; font: italic 13px/1.5 Georgia, "Times New Roman", serif; color: var(--ink);
+  background: rgba(239, 230, 210, .82); padding: 6px 10px; border-left: 2px solid var(--ink);
+}
+.caption b { font-style: normal; letter-spacing: .06em; }
+.stamp {
+  margin-left: auto;
+  font: 700 14px/1 var(--font); letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  color: var(--blood-deep); background: rgba(239, 230, 210, .88);
+  border: 2.5px solid var(--blood-deep); outline: 1px solid var(--blood-deep); outline-offset: 3px;
+  padding: 14px 22px; transform: rotate(-2.5deg);
+  transition: background .2s, color .2s, transform .2s;
+}
+.stamp:hover { background: var(--blood-deep); color: var(--paper); transform: rotate(-1deg) scale(1.03); }
+.stamp:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.scroll-cue {
+  font: 600 10.5px/1 var(--font); letter-spacing: .3em; text-transform: uppercase; color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: .75;
+}
+.scroll-cue::after {
+  content: ""; width: 1px; height: 38px; background: var(--ink);
+  transform-origin: top; animation: cue 2.2s ease-in-out infinite;
+}
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* ---------- ink bloom into the night simulator ---------- */
+.ink {
+  position: absolute; z-index: 6; left: 50%; bottom: 0; width: 300vmax; height: 300vmax;
+  pointer-events: none; transform: translate(-50%, 50%) scale(0);
+}
+
+@media (max-width: 720px) {
+  .hero-copy { top: 68px; padding: 0 var(--s4); }
+  .masthead { font-size: 9px; letter-spacing: .14em; }
+  .masthead span:not(.mh-c) { display: none; }
+  .masthead { justify-content: center; }
+  .hl-sub { letter-spacing: .4em; padding-left: calc(10px + .4em); }
+  .plate { top: 34vh; }
+  .hero-foot { flex-direction: column; align-items: stretch; gap: var(--s3); padding: 0 var(--s4); }
+  .caption { display: none; }
+  .stamp { align-self: center; }
+  .scroll-cue { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-title, .hl-sub::before, .scroll-cue::after { animation: none !important; }
+}

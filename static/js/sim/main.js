@@ -56,7 +56,14 @@ function render(d) {
   if (first) {
     first = false;
     if (deepDay !== null) timeline.seek(deepDay);
-    else if (timeline.canAutoplay()) { timeline.seek(0); timeline.play(); }
+    else if (timeline.canAutoplay()) {
+      // start the outbreak when the village first scrolls into view, not behind the hero
+      timeline.seek(0);
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { io.disconnect(); timeline.play(); }
+      }, { threshold: 0.35 });
+      io.observe($("#timeline"));
+    }
   }
   $("#limit_note").textContent = d.limited_steps > 0
     ? `Illness lasts one day at the textbook recovery rate (outflow limited on ${fmt(d.limited_steps, 0)} of ${fmt(d.params.days, 0)} steps). Raise "Days sick" under Advanced for longer illnesses.`

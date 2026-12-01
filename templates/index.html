@@ -5,6 +5,8 @@
 { "imports": { "three": "{{ url_for('static', filename='vendor/three/three.module.min.js') }}" } }
 </script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
+<link rel="preload" href="{{ url_for('static', filename='vendor/fonts/vt323-400.woff2') }}" as="font" type="font/woff2" crossorigin>
 {% endblock %}
 {% block body_class %}page-sim{% endblock %}
 
@@ -24,14 +26,7 @@
 {%- endmacro %}
 
 {% block content %}
-<!-- HERO (placeholder: the animated mosquito-bite hero replaces this in phase 3a) -->
-<section class="hero-lite" aria-labelledby="hero-title">
-  <div class="wrap hero-lite-inner">
-    <h1 id="hero-title"><span class="hero-title">Malaria Outbreak</span>
-      <span class="hero-sub">Simulation</span></h1>
-    <a class="btn" href="#sim">Run the simulation</a>
-  </div>
-</section>
+{% include "_hero.html" %}
 
 <!-- SIMULATOR -->
 <section id="sim" class="sim wrap" aria-label="Simulator">
@@ -130,5 +125,10 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='vendor/gsap/gsap.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/gsap/ScrollTrigger.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/gsap/MotionPathPlugin.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/lenis/lenis.min.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/hero/hero.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/sim/main.js') }}"></script>
 {% endblock %}

@@ -1,0 +1,52 @@
+<!-- HERO: "the bite". Vintage-print illustration built by static/js/hero/hero.js.
+     Layers: #skin, #mq-shadow, #mosquito (legs, wings, abdomen + drop, thorax, head).
+     Every animated part has an outer group (scroll timeline) and an inner group (idle loop). -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-pin">
+    <div class="paper" aria-hidden="true"></div>
+
+    <div class="plate" aria-hidden="true">
+      <svg id="plate" viewBox="0 0 1600 680" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <g id="skin" filter="url(#rough)"></g>
+        <g transform="translate(250 0)">
+          <g id="mq-shadow"></g>
+          <g id="mosquito">
+            <g id="legs-far"></g>
+            <g id="wing-far-wrap"><g id="wing-far"></g></g>
+            <g id="abd-pulse"><g id="abdomen"></g><g id="drop-scroll"><g id="drop-idle"></g></g></g>
+            <g id="legs-near"></g>
+            <g id="thorax"></g>
+            <g id="head"></g>
+            <g id="wings"><g id="wing-near"></g></g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero-copy">
+      <div class="masthead">
+        <span>Computational Science · BCS44</span>
+        <span class="mh-c">✶ Special Edition ✶</span>
+        <span>Dasmariñas, Cavite</span>
+      </div>
+      <h1 class="headline" id="hero-title">
+        <span class="hl-title" data-text="Malaria Outbreak">Malaria Outbreak</span>
+        <span class="hl-sub" data-text="SIMULATION"><span class="hl-sub-text">SIMULATION</span></span>
+      </h1>
+    </div>
+
+    <div class="hero-foot">
+      <p class="caption"><b>Fig. 1.</b> <i>Anopheles</i> female at feeding, abdomen distended with blood. One bite carries the parasite between villagers.</p>
+      <a class="stamp" href="#sim" id="hero-cta">Run the simulation</a>
+      <span class="scroll-cue" aria-hidden="true">Scroll</span>
+    </div>
+
+    <svg class="ink" viewBox="-110 -110 220 220" aria-hidden="true"><path id="ink-blob" fill="#0b1426"/></svg>
+  </div>
+</section>

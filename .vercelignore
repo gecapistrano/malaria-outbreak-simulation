@@ -1,0 +1,11 @@
+static/assets/
+output/
+tools/
+__pycache__/
+*.pyc
+venv/
+.venv/
+PLAN-night-village.md
+VIDEO_SCRIPT.md
+Procfile
+render.yaml

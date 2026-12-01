@@ -32,6 +32,7 @@
 
   const INK = "rgba(30, 26, 20, ", RED = "rgba(179, 18, 27, ";
   const TRAIL = 7;
+  const S = 2.1; // drawing scale of each mosquito (about 18 px from proboscis to tail)
   const LEASH = 42; // max distance (px) a mosquito may stray from the cursor
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
@@ -120,22 +121,42 @@
         const a = ((k + 1) / n) * 0.35 * fade;
         ctx.fillStyle = col + a + ")";
         ctx.beginPath();
-        ctx.arc(b.trail[k * 2], b.trail[k * 2 + 1], 0.6 + (k / n) * 0.9, 0, Math.PI * 2);
+        ctx.arc(b.trail[k * 2], b.trail[k * 2 + 1], 0.8 + (k / n) * 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
-      // body + flickering wings
+      // mosquito silhouette (pointing along its flight direction): slim body, proboscis,
+      // trailing legs and translucent flickering wings
       const head = Math.atan2(b.vy, b.vx);
-      ctx.save();
-      ctx.translate(b.x, b.y); ctx.rotate(head);
-      ctx.fillStyle = col + 0.9 * fade + ")";
-      ctx.beginPath(); ctx.ellipse(0, 0, 2.6, 1.1, 0, 0, Math.PI * 2); ctx.fill();
       const flap = Math.sin(t * 60 + b.seed) * 0.5 + 0.5;
-      ctx.strokeStyle = col + (0.25 + 0.35 * flap) * fade + ")";
-      ctx.lineWidth = 0.8;
+      ctx.save();
+      ctx.translate(b.x, b.y); ctx.rotate(head); ctx.scale(S, S);
+      ctx.lineCap = "round";
+      // legs: three thin pairs trailing back
+      ctx.strokeStyle = col + 0.55 * fade + ")";
+      ctx.lineWidth = 0.35;
       ctx.beginPath();
-      ctx.moveTo(-0.5, 0); ctx.lineTo(-2.5, -2.5 - flap * 1.5);
-      ctx.moveTo(-0.5, 0); ctx.lineTo(-2.5, 2.5 + flap * 1.5);
+      for (const [x0, dx, dy] of [[0.8, -1.6, 2.6], [0, -2.6, 2.8], [-0.8, -3.6, 2.4]]) {
+        ctx.moveTo(x0, 0.3); ctx.lineTo(x0 + dx, dy);
+        ctx.moveTo(x0, -0.3); ctx.lineTo(x0 + dx, -dy);
+      }
       ctx.stroke();
+      // wings: two long translucent blades that flicker
+      ctx.fillStyle = col + (0.12 + 0.18 * flap) * fade + ")";
+      const spread = 0.35 + flap * 0.35;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(-1.4, s * 1.4, 2.6, 0.75, s * spread, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // body: thorax + long abdomen
+      ctx.fillStyle = col + 0.92 * fade + ")";
+      ctx.beginPath(); ctx.ellipse(0.6, 0, 1.15, 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2.1, 0, 2.2, 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      // head and proboscis
+      ctx.beginPath(); ctx.arc(1.9, 0, 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col + 0.85 * fade + ")";
+      ctx.lineWidth = 0.3;
+      ctx.beginPath(); ctx.moveTo(2.3, 0); ctx.lineTo(4.4, 0.15); ctx.stroke();
       ctx.restore();
     });
     // keep animating while moving, settling, or for a few seconds of hovering; then rest

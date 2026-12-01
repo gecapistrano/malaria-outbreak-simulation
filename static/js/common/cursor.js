@@ -26,13 +26,14 @@
   addEventListener("resize", resize);
 
   const INK = "rgba(30, 26, 20, ", RED = "rgba(179, 18, 27, ";
-  const TRAIL = 9;
+  const TRAIL = 7;
+  const LEASH = 22; // max distance (px) a mosquito may lag behind the cursor
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
     ang: Math.random() * Math.PI * 2,
     spin: (0.9 + Math.random() * 1.6) * (Math.random() < 0.5 ? -1 : 1),
-    rad: 9 + Math.random() * 16,
-    stiff: 0.035 + Math.random() * 0.035,   // how eagerly it follows
+    rad: 5 + Math.random() * 8,              // small orbit: stays close to the pointer
+    stiff: 0.16 + Math.random() * 0.08,      // how eagerly it follows (firm)
     seed: Math.random() * 1000,
     red: i === 0,
     trail: [],
@@ -50,13 +51,16 @@
     for (const b of bugs) {
       // orbit point around the cursor, wobbling; the orbit widens a little when the mouse rests
       b.ang += b.spin * dt * (idle > 600 ? 0.6 : 1.4);
-      const r = b.rad * (idle > 600 ? 1.25 : 1);
-      const tx = mx + Math.cos(b.ang) * r + Math.sin(t * 7 + b.seed) * 3;
-      const ty = my + Math.sin(b.ang * 1.3) * r * 0.75 + Math.cos(t * 9 + b.seed) * 3;
-      // spring towards the orbit point + buzzing jitter
-      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.86 + (Math.random() - 0.5) * 0.9;
-      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.86 + (Math.random() - 0.5) * 0.9;
+      const r = b.rad * (idle > 600 ? 1.15 : 1);
+      const tx = mx + Math.cos(b.ang) * r + Math.sin(t * 7 + b.seed) * 1.5;
+      const ty = my + Math.sin(b.ang * 1.3) * r * 0.75 + Math.cos(t * 9 + b.seed) * 1.5;
+      // firm spring towards the orbit point + a light buzzing jitter
+      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.72 + (Math.random() - 0.5) * 0.5;
+      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.72 + (Math.random() - 0.5) * 0.5;
       b.x += b.vx; b.y += b.vy;
+      // leash: never further than LEASH px from the cursor, even on fast drags
+      const dx = b.x - mx, dy = b.y - my, dist = Math.hypot(dx, dy);
+      if (inside && dist > LEASH) { b.x = mx + (dx / dist) * LEASH; b.y = my + (dy / dist) * LEASH; b.vx *= 0.5; b.vy *= 0.5; }
       b.trail.push(b.x, b.y);
       if (b.trail.length > TRAIL * 2) b.trail.splice(0, 2);
       if (Math.abs(b.vx) + Math.abs(b.vy) > 0.15) active = true;

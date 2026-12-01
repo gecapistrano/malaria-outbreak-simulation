@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 60 60">
+  <!-- Same mosquito mark as the header logo (templates/base.html, #mosquito-mark), in red. -->
+  <g fill="#b3121b" stroke="#b3121b">
+    <path d="M22 20c6-1 18-1 30 1 4 1 4 4 0 4-12 1-24-1-30-3z" stroke="none"/>
+    <ellipse cx="19" cy="20" rx="6" ry="4.5" stroke="none"/>
+    <circle cx="11" cy="19" r="3.4" stroke="none"/>
+    <path d="M8 21 L1 25M21 16c2-9 10-14 19-11M24 16c7-6 17-6 24 1M16 24l-6 9M21 25l-1 10M27 24l7 10" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,10 +1,14 @@
 // Cursor swarm: a few ink-dot mosquitoes (one red "carrier") buzz around the pointer and leave
-// a short fading trail. One fixed canvas, never blocks clicks, pauses when idle.
-// Off on touch screens and with prefers-reduced-motion.
+// a short fading trail. Landing hero only: the swarm follows while the pointer is over #hero
+// and fades away anywhere else (including the simulator sheet sliding over the hero).
+// One fixed canvas, never blocks clicks, pauses when idle. Off on touch screens and with
+// prefers-reduced-motion.
 (() => {
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!fine.matches || calm.matches) return;
+  const hero = document.getElementById("hero");
+  if (!hero || !fine.matches || calm.matches) return;
+  const overHero = (el) => !!el && hero.contains(el) && getComputedStyle(hero).display !== "none";
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -91,9 +95,20 @@
   function wake() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    if (!inside && mx < 0) bugs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; b.trail.length = 0; });
-    mx = e.clientX; my = e.clientY; inside = true; lastMove = performance.now();
+    const now = performance.now();
+    if (!overHero(e.target)) {
+      // left the landing section: let the swarm fade out where it is
+      if (inside) { inside = false; lastMove = now; wake(); }
+      return;
+    }
+    if (!inside) bugs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; b.vx = b.vy = 0; b.trail.length = 0; });
+    mx = e.clientX; my = e.clientY; inside = true; lastMove = now;
     wake();
+  }, { passive: true });
+  // scrolling the simulator over a resting cursor also counts as leaving the hero
+  addEventListener("scroll", () => {
+    if (!inside) return;
+    if (!overHero(document.elementFromPoint(mx, my))) { inside = false; lastMove = performance.now(); wake(); }
   }, { passive: true });
   document.addEventListener("mouseleave", () => { inside = false; lastMove = performance.now(); wake(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; } });

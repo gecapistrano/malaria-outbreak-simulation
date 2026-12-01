@@ -43,40 +43,69 @@
 
   let mx = -100, my = -100, inside = false, lastMove = 0, raf = 0, prev = 0;
 
+  // Recent cursor path, newest last. While the cursor moves, mosquito i flies to the point
+  // (i + 1) * SPACING px back along this path, so the swarm strings out into a line that
+  // follows the cursor's curves. When the cursor slows down they gather back into a cloud.
+  const SPACING = 11;
+  const path = [];
+  let speed = 0, lastX = null, lastY = null;
+  function pointBehind(dist) {
+    let px = mx, py = my, left = dist;
+    for (let k = path.length - 1; k >= 0; k--) {
+      const qx = path[k][0], qy = path[k][1], seg = Math.hypot(px - qx, py - qy);
+      if (seg >= left && seg > 0) { const f = left / seg; return [px + (qx - px) * f, py + (qy - py) * f]; }
+      left -= seg; px = qx; py = qy;
+    }
+    return [px, py];
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, (now - prev) / 1000 || 0.016);
     prev = now;
     ctx.clearRect(0, 0, W, H);
     const idle = now - lastMove;
     const t = now / 1000;
+    // smoothed cursor speed (px per frame) -> how much the swarm lines up (0 = cloud, 1 = line)
+    if (lastX !== null) speed = speed * 0.82 + Math.hypot(mx - lastX, my - lastY) * 0.18;
+    lastX = mx; lastY = my;
+    const line = Math.min(1, Math.max(0, (speed - 1.2) / 7));
+    const lineEase = line * line * (3 - 2 * line);
     let active = false;
-    for (const b of bugs) {
+    bugs.forEach((b, i) => {
       // orbit point around the cursor, wobbling; the orbit widens a little when the mouse rests
       b.ang += b.spin * dt * (idle > 600 ? 0.6 : 1.4);
       const r = b.rad * (idle > 600 ? 1.2 : 1) * (0.85 + 0.15 * Math.sin(t * 1.7 + b.seed)); // breathing radius
       const ox = Math.cos(b.ang) * r, oy = Math.sin(b.ang * 1.3) * r * b.squash;
-      const tx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + Math.sin(t * 7 + b.seed) * 3;
-      const ty = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + Math.cos(t * 9 + b.seed) * 3;
-      // firm spring towards the orbit point + buzzing jitter
-      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.74 + (Math.random() - 0.5) * 1.1;
-      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.74 + (Math.random() - 0.5) * 1.1;
+      const cx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + Math.sin(t * 7 + b.seed) * 3;
+      const cy = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + Math.cos(t * 9 + b.seed) * 3;
+      // line target: a spot behind the cursor on its own path, with a small sideways wobble
+      const back = (i + 1) * SPACING;
+      const [lx, ly] = pointBehind(back);
+      const wob = Math.sin(t * 11 + b.seed) * 2.5;
+      const tx = cx + (lx + wob - cx) * lineEase;
+      const ty = cy + (ly - wob - cy) * lineEase;
+      // firm spring towards the target + buzzing jitter (calmer while in line)
+      const jit = 1.1 - 0.6 * lineEase;
+      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
+      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
       b.x += b.vx; b.y += b.vy;
-      // leash: never further than LEASH px from the cursor, even on fast drags
+      // leash: never further than its place in the line (or the cloud size) from the cursor
+      const leash = LEASH + back * lineEase;
       const dx = b.x - mx, dy = b.y - my, dist = Math.hypot(dx, dy);
-      if (inside && dist > LEASH) { b.x = mx + (dx / dist) * LEASH; b.y = my + (dy / dist) * LEASH; b.vx *= 0.5; b.vy *= 0.5; }
+      if (inside && dist > leash) { b.x = mx + (dx / dist) * leash; b.y = my + (dy / dist) * leash; b.vx *= 0.5; b.vy *= 0.5; }
       b.trail.push(b.x, b.y);
       if (b.trail.length > TRAIL * 2) b.trail.splice(0, 2);
       if (Math.abs(b.vx) + Math.abs(b.vy) > 0.15) active = true;
 
       const fade = inside ? 1 : Math.max(0, 1 - (idle - 200) / 600);
-      if (fade <= 0) continue;
+      if (fade <= 0) return;
       const col = b.red ? RED : INK;
       // fading trail of dots
-      for (let i = 0, n = b.trail.length / 2; i < n - 1; i++) {
-        const a = ((i + 1) / n) * 0.35 * fade;
+      for (let k = 0, n = b.trail.length / 2; k < n - 1; k++) {
+        const a = ((k + 1) / n) * 0.35 * fade;
         ctx.fillStyle = col + a + ")";
         ctx.beginPath();
-        ctx.arc(b.trail[i * 2], b.trail[i * 2 + 1], 0.6 + (i / n) * 0.9, 0, Math.PI * 2);
+        ctx.arc(b.trail[k * 2], b.trail[k * 2 + 1], 0.6 + (k / n) * 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
       // body + flickering wings
@@ -93,7 +122,7 @@
       ctx.moveTo(-0.5, 0); ctx.lineTo(-2.5, 2.5 + flap * 1.5);
       ctx.stroke();
       ctx.restore();
-    }
+    });
     // keep animating while moving, settling, or for a few seconds of hovering; then rest
     if (active || idle < 4000) raf = requestAnimationFrame(frame);
     else { raf = 0; ctx.clearRect(0, 0, W, H); }
@@ -108,8 +137,14 @@
       if (inside) { inside = false; lastMove = now; wake(); }
       return;
     }
-    if (!inside) bugs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; b.vx = b.vy = 0; b.trail.length = 0; });
+    if (!inside) {
+      bugs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; b.vx = b.vy = 0; b.trail.length = 0; });
+      path.length = 0; speed = 0; lastX = lastY = null;
+    }
     mx = e.clientX; my = e.clientY; inside = true; lastMove = now;
+    // remember where the cursor has been (enough length for the whole line)
+    const last = path[path.length - 1];
+    if (!last || Math.hypot(mx - last[0], my - last[1]) > 2) { path.push([mx, my]); if (path.length > 80) path.shift(); }
     wake();
   }, { passive: true });
   // scrolling the simulator over a resting cursor also counts as leaving the hero

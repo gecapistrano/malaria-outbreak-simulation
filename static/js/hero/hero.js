@@ -416,11 +416,17 @@ function scrollStory(legs, wing) {
       onEnterBack: () => idle.loops.forEach((l) => l.resume()),
     },
   });
-  // copy leaves first and fades out completely
-  tl.to(".masthead", { opacity: 0, y: -24, duration: 0.14 }, 0)
-    .to(".hero-foot", { opacity: 0, y: 24, duration: 0.12 }, 0)
-    .to(".hl-title", { y: -110, autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 0.02)
-    .to(".hl-sub", { y: -70, autoAlpha: 0, duration: 0.26, ease: "power1.in" }, 0.05);
+  // Copy fades out gradually with the scroll. The fade runs on the .headline wrapper because
+  // the title's CSS flicker animation owns the title's own opacity (CSS animations beat inline
+  // styles, which made the old fade look like a sudden cut).
+  tl.to(".masthead", { opacity: 0, y: -24, duration: 0.2, ease: "sine.inOut" }, 0)
+    .to(".hero-foot", { opacity: 0, y: 24, duration: 0.18, ease: "sine.inOut" }, 0)
+    .fromTo(".headline",
+      { opacity: 1, filter: "blur(0px)" },
+      { opacity: 0, filter: "blur(6px)", duration: 0.5, ease: "sine.inOut" }, 0.02)
+    .to(".hl-title", { y: -70, scale: 0.97, duration: 0.5, ease: "sine.inOut" }, 0.02)
+    .to(".hl-sub", { y: -40, duration: 0.5, ease: "sine.inOut" }, 0.02)
+    .set(".headline", { visibility: "hidden" }, 0.52);
   // lift-off: the shadow fades, legs tuck, the drop falls onto the skin
   tl.to("#mq-shadow", { opacity: 0, duration: 0.18 }, 0)
     .to("#drop-scroll", { y: 140, scaleY: 1.4, opacity: 0, svgOrigin: "776 404", duration: 0.2, ease: "power2.in" }, 0.03)

@@ -33,12 +33,12 @@
   const INK = "rgba(30, 26, 20, ", RED = "rgba(179, 18, 27, ";
   const TRAIL = 7;
   const S = 2.1; // drawing scale of each mosquito (about 18 px from proboscis to tail)
-  const LEASH = 42; // max distance (px) a mosquito may stray from the cursor
+  const LEASH = 50; // max distance (px) a mosquito may stray from the cursor
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
     ang: Math.random() * Math.PI * 2,
-    spin: (0.6 + Math.random() * 0.8) * (Math.random() < 0.5 ? -1 : 1), // medium circling
-    rad: 12 + Math.random() * 16,            // wider orbits: a looser cloud around the pointer
+    spin: (0.9 + Math.random() * 1.1) * (Math.random() < 0.5 ? -1 : 1), // lively circling
+    rad: 14 + Math.random() * 20,            // wide, varied orbits: a scattered cloud
     squash: 0.45 + Math.random() * 0.9,      // each orbit is a differently shaped oval
     tilt: Math.random() * Math.PI,           // ...pointing in its own direction
     stiff: 0.15 + Math.random() * 0.07,      // firm pull: responsive to the cursor
@@ -90,8 +90,9 @@
       const r = b.rad * (idle > 600 ? 1.2 : 1) * (0.85 + 0.15 * Math.sin(t * 0.9 + b.seed)); // slow breathing radius
       const ox = Math.cos(b.ang) * r, oy = Math.sin(b.ang * 1.3) * r * b.squash;
       // slow, smooth wandering instead of per-frame jitter (this is what made them look like lice)
-      const wx = Math.sin(t * 1.3 + b.seed) * 5 + Math.sin(t * 2.1 + b.seed * 1.7) * 2.5;
-      const wy = Math.cos(t * 1.1 + b.seed * 0.7) * 5 + Math.sin(t * 1.9 + b.seed * 2.3) * 2.5;
+      // (plus a quicker smooth wobble for buzz; still no random kicks)
+      const wx = Math.sin(t * 1.3 + b.seed) * 8 + Math.sin(t * 2.7 + b.seed * 1.7) * 4 + Math.sin(t * 6.3 + b.seed * 3.1) * 2;
+      const wy = Math.cos(t * 1.1 + b.seed * 0.7) * 8 + Math.sin(t * 2.3 + b.seed * 2.3) * 4 + Math.cos(t * 5.7 + b.seed * 2.9) * 2;
       const cx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + wx;
       const cy = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + wy;
       // line target: a spot behind the cursor on its path (uneven spacing), pushed sideways
@@ -101,7 +102,7 @@
       const [ax, ay] = pointBehind(back + 6);
       let nx = -(ly - ay), ny = lx - ax;
       const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;          // perpendicular to the path
-      const off = (b.side * 9 + Math.sin(t * 1.6 + b.seed) * 5) * (0.6 + 0.4 * (i + 1) / bugs.length);
+      const off = (b.side * 13 + Math.sin(t * 1.9 + b.seed) * 7) * (0.6 + 0.4 * (i + 1) / bugs.length);
       const tx = cx + (lx + nx * off - cx) * lineEase;
       const ty = cy + (ly + ny * off - cy) * lineEase;
       // firm spring (responsive) with smooth motion: no random kicks, so it flies instead of crawling
@@ -114,7 +115,7 @@
       if (sp > 0.05) {
         let d = Math.atan2(b.vy, b.vx) - b.head;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        b.head += d * 0.25; // turns quickly but smoothly
+        b.head += d * 0.3; // turns quickly but smoothly
       }
       // leash: never further than its place in the line (or the cloud size) from the cursor
       const leash = LEASH + back * lineEase;

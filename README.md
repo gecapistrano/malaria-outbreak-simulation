@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python app.py                    # open http://127.0.0.1:5000
 ```
 
-The site works offline: all libraries and fonts are bundled in `static/vendor/`.
+The site works offline: all libraries and fonts are bundled in `public/static/vendor/`.
 
 Run the model by itself (for the paper's tables and graphs):
 
@@ -48,9 +48,9 @@ python malaria_model.py --help     # all options
 |---|---|
 | `malaria_model.py` | The model: difference equations, R₀, verification tests, experiments, tables and graphs |
 | `app.py` | Flask app: pages and JSON API (`/api/simulate`, `/api/sensitivity`, `/api/findings`, `/api/verify`) |
-| `templates/` | Page templates (newspaper design system in `static/css/paper.css`) |
-| `static/js/` | Simulator, charts, 3D village (three.js), landing animation (GSAP) |
-| `static/vendor/` | Bundled libraries and fonts (see `static/vendor/VENDOR.md`) |
+| `templates/` | Page templates (newspaper design system in `public/static/css/paper.css`) |
+| `public/static/js/` | Simulator, charts, 3D village (three.js), landing animation (GSAP) |
+| `public/static/vendor/` | Bundled libraries and fonts (see `public/static/vendor/VENDOR.md`) |
 | `tools/golden.py` | Guard that the website still reproduces the paper's numbers exactly |
 | `ASSETS.md` | Third-party assets with authors and licenses |
 

@@ -1,6 +1,6 @@
-﻿# Third-party assets
+# Third-party assets
 
-Every file under `static/assets/` and `static/vendor/` that we did not create ourselves. Cite these in the paper's references.
+Every file under `public/static/assets/` and `public/static/vendor/` that we did not create ourselves. Cite these in the paper's references.
 
 ## Poly Haven (CC0 1.0, public domain)
 
@@ -45,7 +45,7 @@ Poly Haven license: https://polyhaven.com/license (CC0, no attribution required;
 
 Quaternius license: https://quaternius.com/license.html (CC0).
 
-## Code libraries (bundled in `static/vendor/`)
+## Code libraries (bundled in `public/static/vendor/`)
 
 | Library | Version | License | Source |
 |---|---|---|---|

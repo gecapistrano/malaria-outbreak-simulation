@@ -23,7 +23,9 @@ from flask import Flask, jsonify, render_template, request
 
 import malaria_model as mm
 
-app = Flask(__name__)
+# Static files live in public/static so Vercel serves them straight from its CDN at /static/...
+# (fast, cached). Locally Flask serves the same folder at the same URLs.
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 # Reload templates when index.html changes, even with debug mode off.
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 

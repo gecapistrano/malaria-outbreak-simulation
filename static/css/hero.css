@@ -141,3 +141,7 @@ body.no-hero .sim { padding-top: 96px; }
 @media (prefers-reduced-motion: reduce) {
   .hl-title, .hl-sub::before, .scroll-cue::after { animation: none !important; }
 }
+
+/* the hero is its own layer beneath the simulator sheet (z-index 5) and the nav, so anything
+   drawn inside it, such as the cursor mosquitoes, is masked by them instead of drawn on top */
+.hero { z-index: 1; }

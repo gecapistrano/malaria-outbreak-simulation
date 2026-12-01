@@ -1,29 +1,34 @@
 // Cursor swarm: a few ink-dot mosquitoes (one red "carrier") buzz around the pointer and leave
-// a short fading trail. Landing hero only: the swarm follows while the pointer is over #hero
-// and fades away anywhere else (including the simulator sheet sliding over the hero).
-// One fixed canvas, never blocks clicks, pauses when idle. Off on touch screens and with
-// prefers-reduced-motion.
+// a short fading trail. Landing hero only, by MASKING rather than fading: the canvas lives
+// inside the hero, which is layered beneath the simulator sheet and the nav. The swarm keeps
+// following the pointer everywhere, so when the pointer moves onto the simulator the mosquitoes
+// fly behind its edge and disappear exactly at the border.
+// Never blocks clicks, pauses when idle or when the hero is off screen. Off on touch screens
+// and with prefers-reduced-motion.
 (() => {
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const hero = document.getElementById("hero");
-  if (!hero || !fine.matches || calm.matches) return;
-  const overHero = (el) => !!el && hero.contains(el) && getComputedStyle(hero).display !== "none";
+  const pin = hero && hero.querySelector(".hero-pin");
+  if (!pin || !fine.matches || calm.matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100vw", height: "100vh", pointerEvents: "none", zIndex: "90" });
-  document.body.appendChild(canvas);
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "5" });
+  pin.appendChild(canvas);
   const ctx = canvas.getContext("2d");
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, dpr = 1, heroVisible = true;
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
+    W = pin.clientWidth; H = pin.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
-  addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(pin);
+  new IntersectionObserver(([e]) => {
+    heroVisible = e.isIntersecting;
+    if (!heroVisible && raf) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  }).observe(hero);
 
   const INK = "rgba(30, 26, 20, ", RED = "rgba(179, 18, 27, ";
   const TRAIL = 7;
@@ -64,7 +69,11 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - prev) / 1000 || 0.016);
     prev = now;
-    ctx.clearRect(0, 0, W, H);
+    // swarm positions are in viewport coordinates; draw them relative to the hero
+    const rect = pin.getBoundingClientRect();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, -rect.left * dpr, -rect.top * dpr);
     const idle = now - lastMove;
     const t = now / 1000;
     // smoothed cursor speed (px per frame) -> how much the swarm lines up (0 = cloud, 1 = line)
@@ -130,19 +139,15 @@
       ctx.restore();
     });
     // keep animating while moving, settling, or for a few seconds of hovering; then rest
-    if (active || idle < 4000) raf = requestAnimationFrame(frame);
-    else { raf = 0; ctx.clearRect(0, 0, W, H); }
+    if (heroVisible && (active || idle < 4000)) raf = requestAnimationFrame(frame);
+    else { raf = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
   }
 
-  function wake() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
+  function wake() { if (!raf && heroVisible) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const now = performance.now();
-    if (!overHero(e.target)) {
-      // left the landing section: let the swarm fade out where it is
-      if (inside) { inside = false; lastMove = now; wake(); }
-      return;
-    }
+    // follow the pointer everywhere; the simulator sheet and nav simply cover the swarm
     if (!inside) {
       bugs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; b.vx = b.vy = 0; b.trail.length = 0; });
       path.length = 0; speed = 0; lastX = lastY = null;
@@ -152,11 +157,6 @@
     const last = path[path.length - 1];
     if (!last || Math.hypot(mx - last[0], my - last[1]) > 2) { path.push([mx, my]); if (path.length > 80) path.shift(); }
     wake();
-  }, { passive: true });
-  // scrolling the simulator over a resting cursor also counts as leaving the hero
-  addEventListener("scroll", () => {
-    if (!inside) return;
-    if (!overHero(document.elementFromPoint(mx, my))) { inside = false; lastMove = performance.now(); wake(); }
   }, { passive: true });
   document.addEventListener("mouseleave", () => { inside = false; lastMove = performance.now(); wake(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; } });

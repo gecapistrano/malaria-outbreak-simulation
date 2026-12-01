@@ -37,11 +37,12 @@
   const bugs = Array.from({ length: 7 }, (_, i) => ({
     x: -100, y: -100, vx: 0, vy: 0,
     ang: Math.random() * Math.PI * 2,
-    spin: (0.9 + Math.random() * 1.6) * (Math.random() < 0.5 ? -1 : 1),
+    spin: (0.35 + Math.random() * 0.45) * (Math.random() < 0.5 ? -1 : 1), // slow, lazy circling
     rad: 12 + Math.random() * 16,            // wider orbits: a looser cloud around the pointer
     squash: 0.45 + Math.random() * 0.9,      // each orbit is a differently shaped oval
     tilt: Math.random() * Math.PI,           // ...pointing in its own direction
-    stiff: 0.16 + Math.random() * 0.08,      // how eagerly it follows (firm)
+    stiff: 0.035 + Math.random() * 0.02,     // gentle pull: glides towards its spot
+    head: 0,                                 // facing direction, turned smoothly
     side: (Math.random() - 0.5) * 2,         // which side of the line it prefers (-1..1)
     gap: 0.7 + Math.random() * 0.7,          // its own spacing factor in the line
     seed: Math.random() * 1000,
@@ -85,30 +86,40 @@
     let active = false;
     bugs.forEach((b, i) => {
       // orbit point around the cursor, wobbling; the orbit widens a little when the mouse rests
-      b.ang += b.spin * dt * (idle > 600 ? 0.6 : 1.4);
-      const r = b.rad * (idle > 600 ? 1.2 : 1) * (0.85 + 0.15 * Math.sin(t * 1.7 + b.seed)); // breathing radius
+      b.ang += b.spin * dt;
+      const r = b.rad * (idle > 600 ? 1.2 : 1) * (0.85 + 0.15 * Math.sin(t * 0.9 + b.seed)); // slow breathing radius
       const ox = Math.cos(b.ang) * r, oy = Math.sin(b.ang * 1.3) * r * b.squash;
-      const cx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + Math.sin(t * 7 + b.seed) * 3;
-      const cy = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + Math.cos(t * 9 + b.seed) * 3;
+      // slow, smooth wandering instead of per-frame jitter (this is what made them look like lice)
+      const wx = Math.sin(t * 1.3 + b.seed) * 5 + Math.sin(t * 2.1 + b.seed * 1.7) * 2.5;
+      const wy = Math.cos(t * 1.1 + b.seed * 0.7) * 5 + Math.sin(t * 1.9 + b.seed * 2.3) * 2.5;
+      const cx = mx + ox * Math.cos(b.tilt) - oy * Math.sin(b.tilt) + wx;
+      const cy = my + ox * Math.sin(b.tilt) + oy * Math.cos(b.tilt) + wy;
       // line target: a spot behind the cursor on its path (uneven spacing), pushed sideways
       // off the path by this mosquito's own drifting offset, so the line is a loose stream
-      const back = (i + 1) * SPACING * b.gap + Math.sin(t * 2.3 + b.seed) * 4;
+      const back = (i + 1) * SPACING * b.gap + Math.sin(t * 1.2 + b.seed) * 4;
       const [lx, ly] = pointBehind(back);
       const [ax, ay] = pointBehind(back + 6);
       let nx = -(ly - ay), ny = lx - ax;
       const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;          // perpendicular to the path
-      const off = (b.side * 9 + Math.sin(t * 3.1 + b.seed) * 5) * (0.6 + 0.4 * (i + 1) / bugs.length);
+      const off = (b.side * 9 + Math.sin(t * 1.6 + b.seed) * 5) * (0.6 + 0.4 * (i + 1) / bugs.length);
       const tx = cx + (lx + nx * off - cx) * lineEase;
       const ty = cy + (ly + ny * off - cy) * lineEase;
-      // firm spring towards the target + buzzing jitter (stays lively while in line)
-      const jit = 1.1 + 0.3 * lineEase;
-      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
-      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.74 + (Math.random() - 0.5) * jit;
+      // gentle spring with momentum: they glide and overshoot a little, like something flying
+      b.vx = (b.vx + (tx - b.x) * b.stiff) * 0.9;
+      b.vy = (b.vy + (ty - b.y) * b.stiff) * 0.9;
+      const sp = Math.hypot(b.vx, b.vy), MAXV = 7;                      // no darting
+      if (sp > MAXV) { b.vx *= MAXV / sp; b.vy *= MAXV / sp; }
       b.x += b.vx; b.y += b.vy;
+      // turn smoothly towards the flight direction (no flipping back and forth)
+      if (sp > 0.05) {
+        let d = Math.atan2(b.vy, b.vx) - b.head;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        b.head += d * 0.12;
+      }
       // leash: never further than its place in the line (or the cloud size) from the cursor
       const leash = LEASH + back * lineEase;
       const dx = b.x - mx, dy = b.y - my, dist = Math.hypot(dx, dy);
-      if (inside && dist > leash) { b.x = mx + (dx / dist) * leash; b.y = my + (dy / dist) * leash; b.vx *= 0.5; b.vy *= 0.5; }
+      if (inside && dist > leash) { b.x = mx + (dx / dist) * leash; b.y = my + (dy / dist) * leash; b.vx *= 0.8; b.vy *= 0.8; }
       b.trail.push(b.x, b.y);
       if (b.trail.length > TRAIL * 2) b.trail.splice(0, 2);
       if (Math.abs(b.vx) + Math.abs(b.vy) > 0.15) active = true;
@@ -126,7 +137,7 @@
       }
       // mosquito silhouette (pointing along its flight direction): slim body, proboscis,
       // trailing legs and translucent flickering wings
-      const head = Math.atan2(b.vy, b.vx);
+      const head = b.head;
       const flap = Math.sin(t * 60 + b.seed) * 0.5 + 0.5;
       ctx.save();
       ctx.translate(b.x, b.y); ctx.rotate(head); ctx.scale(S, S);

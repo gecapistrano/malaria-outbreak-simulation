@@ -1,0 +1,72 @@
+/* Design tokens: night theme, colourblind-safe compartment colours (Okabe-Ito based).
+   Every compartment also has a line style / shape, so colour is never the only cue. */
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../vendor/fonts/playfair-display-900.woff2") format("woff2");
+  font-weight: 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("../vendor/fonts/vt323-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0b1426;
+  --bg-2: #0e1930;
+  --surface: #12203a;
+  --surface-2: #172846;
+  --line: #22324f;
+  --line-2: #2d4066;
+
+  /* text */
+  --text: #e8eef7;
+  --muted: #9aa8bf;
+  --faint: #6f7f9b;
+
+  /* brand */
+  --blood: #ff5a4e;
+  --blood-deep: #b3121b;
+  --accent: #ff5a4e;
+  --ok: #4cc38a;
+  --bad: #ff6b6b;
+
+  /* compartments */
+  --c-h: #56b4e9;   /* healthy villagers   - solid       */
+  --c-s: #ff5a4e;   /* sick villagers      - solid thick */
+  --c-i: #f0b429;   /* immune villagers    - dashed      */
+  --c-r: #cc79a7;   /* remission           - dotted      */
+  --c-hm: #a9b8cc;  /* healthy mosquitoes  - solid       */
+  --c-im: #ff5a4e;  /* infected mosquitoes - dashed      */
+
+  /* print palette (hero) */
+  --paper: #efe6d2;
+  --ink: #1e1a14;
+  --sepia: #6b5536;
+
+  /* type */
+  --font: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-mono: "VT323", Consolas, "Courier New", monospace;
+  --fs-xs: 12px; --fs-sm: 13.5px; --fs-md: 15px; --fs-lg: 18px;
+  --fs-xl: clamp(22px, 2.2vw, 28px);
+  --fs-hero: clamp(44px, 8vw, 112px);
+
+  /* spacing */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 80px;
+  --r-sm: 12px; --r-lg: 20px;
+
+  /* motion */
+  --t-fast: 150ms; --t-base: 300ms; --t-chart: 600ms;
+  --ease-out: cubic-bezier(.22, .61, .36, 1);     /* ~power2/3.out */
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);     /* ~power3.inOut */
+
+  --shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-chart: 0ms; }
+}

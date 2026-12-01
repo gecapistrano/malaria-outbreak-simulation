@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Verification · Malaria Outbreak Simulation{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block content %}
+<div class="doc wrap">
+  <header class="doc-head">
+    <p class="eyebrow">Verification</p>
+    <h1>Does the code solve the model correctly?</h1>
+    <p>The 11 tests from Table 6 of the paper, run live on the server.</p>
+  </header>
+  <div class="card">
+    <div class="verify-bar">
+      <button type="button" class="btn" id="run_verify">Run all 11 tests</button>
+      <span id="verify_status" class="note" style="margin:0" aria-live="polite"></span>
+    </div>
+    <div id="verify_list"></div>
+  </div>
+  <section aria-labelledby="t9">
+    <h2 id="t9">Why T9 matters</h2>
+    <div class="card"><p class="muted" style="margin:0">T9 solves the continuous model with SciPy's RK45 and shows the Euler error shrinking in proportion to the time step: the first-order convergence expected of Euler's method. It uses γ = 1/14 so the continuous model is not stiff.</p></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/docs/verify.js') }}"></script>
+{% endblock %}

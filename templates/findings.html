@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Findings · Malaria Outbreak Simulation{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block content %}
+<div class="doc wrap">
+  <header class="doc-head">
+    <p class="eyebrow">Findings</p>
+    <h1>What the model shows</h1>
+    <p>Every number on this page is computed live by the same code as the paper.</p>
+  </header>
+
+  <section aria-labelledby="key">
+    <h2 id="key" class="sr-only">Key findings</h2>
+    <div class="grid two" id="findings">
+      <article class="card finding hot"><div class="big" id="f_peak">–</div><h3>Peak of the epidemic</h3><p id="f_peak_t">Basic model, 1,500 days.</p></article>
+      <article class="card finding gold"><div class="big" id="f_imm">–</div><h3>Immunity ends the wave</h3><p id="f_imm_t">Immune villagers on day 1,500.</p></article>
+      <article class="card finding blue"><div class="big" id="f_nets">–</div><h3>Treated bed nets, 60% coverage</h3><p id="f_nets_t">Fewer cumulative infections.</p></article>
+      <article class="card finding"><div class="big" id="f_md">–</div><h3>Mosquito death rate barely matters</h3><p id="f_md_t">Change in infections when m<sub>d</sub> goes from 0.005 to 0.03.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="sens">
+    <h2 id="sens">Sensitivity</h2>
+    <div class="card">
+      <div class="toolbar">
+        <label>Parameter
+          <select id="sens_param">
+            <option value="beta">Bite rate β</option>
+            <option value="iota">Immunity rate ι</option>
+            <option value="gamma">Recovery rate γ</option>
+            <option value="mb">Mosquito birth rate m_b</option>
+            <option value="md">Mosquito death rate m_d</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="sens_mine"> Use my simulator settings</label>
+        <button type="button" class="btn" id="run_sens">Run sweep</button>
+        <span class="note" style="margin:0">1,500-day runs, as in Tables 7–8.</span>
+      </div>
+      <div class="charts">
+        <div class="card chart" id="c_sens1"><div class="chart-head"><h3>Peak sick villagers</h3><div class="legend"></div></div><svg role="img" aria-label="Peak sick villagers for each parameter value"></svg><div class="tip" aria-hidden="true"></div></div>
+        <div class="card chart" id="c_sens2"><div class="chart-head"><h3>Villagers on day 1,500</h3><div class="legend"></div></div><svg role="img" aria-label="Healthy and immune villagers on day 1,500 for each parameter value"></svg><div class="tip" aria-hidden="true"></div></div>
+      </div>
+      <div class="tablewrap"><table id="sens_tbl"></table></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/docs/findings.js') }}"></script>
+{% endblock %}

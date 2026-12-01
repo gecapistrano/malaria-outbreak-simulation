@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}About · Malaria Outbreak Simulation{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% block content %}
+<div class="doc wrap">
+  <header class="doc-head">
+    <p class="eyebrow">About</p>
+    <h1>The team and the sources</h1>
+    <p>Computational Science Final Project, College of Information and Computer Studies, De La Salle University-Dasmariñas.</p>
+  </header>
+
+  <section aria-labelledby="team">
+    <h2 id="team">Team</h2>
+    <div class="grid three team">
+      <div class="card"><h3>Jose Uriel V. Ricafrente</h3><p>Conceptual model and concept map, Python implementation and verification tests.</p></div>
+      <div class="card"><h3>Gem Erien A. Capistrano</h3><p>Simulation runs, sensitivity analysis, tables and graphs.</p></div>
+      <div class="card"><h3>Justine Nicol D. Lagajino</h3><p>Problem statement and objectives, validation data, demonstration web site and video, conclusion and references.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="src">
+    <h2 id="src">Source model</h2>
+    <div class="card"><p class="muted" style="margin:0">The model structure and parameter values follow the Malaria project of Gordon &amp; Guilfoos (2017), <i>Introduction to Modeling and Simulation with MATLAB and Python</i>, Chapter 14, and its project materials (Computational Modeling Day / XSEDE). The website runs the same <code>malaria_model.py</code> as the paper.</p></div>
+  </section>
+
+  <section aria-labelledby="refs">
+    <h2 id="refs">References</h2>
+    <div class="card">
+      <ol class="refs">
+        <li>Centers for Disease Control and Prevention. About Malaria: Biology. <a href="https://www.cdc.gov/malaria/about/biology/">cdc.gov/malaria/about/biology</a></li>
+        <li>Computational Modeling Day / XSEDE (2016). Malaria Modeling Project: Mathematical Modeling for Malaria Control.</li>
+        <li>Dormand, J. R. &amp; Prince, P. J. (1980). A family of embedded Runge-Kutta formulae. <i>J. Comput. Appl. Math.</i> 6(1), 19–26.</li>
+        <li>Ellson, J. et al. (2002). Graphviz – Open Source Graph Drawing Tools. <i>Graph Drawing (GD 2001)</i>, LNCS 2265, 483–484.</li>
+        <li>Ghana Statistical Service (2023). Malaria prevalence in children declines by a third in the past decade (2022 GDHS preliminary findings).</li>
+        <li>Gordon, S. I. &amp; Guilfoos, B. (2017). Introduction to Modeling and Simulation with MATLAB and Python: Chapter 14 Projects.</li>
+        <li>Gordon, S. I. &amp; Guilfoos, B. (2017). <i>Introduction to Modeling and Simulation with MATLAB® and Python</i>. Chapman and Hall/CRC.</li>
+        <li>Harris, C. R. et al. (2020). Array programming with NumPy. <i>Nature</i> 585, 357–362.</li>
+        <li>Hunter, J. D. (2007). Matplotlib: A 2D Graphics Environment. <i>Computing in Science &amp; Engineering</i> 9(3), 90–95.</li>
+        <li>Lengeler, C. (2004). Insecticide-treated bed nets and curtains for preventing malaria. <i>Cochrane Database of Systematic Reviews</i> 2, CD000363.</li>
+        <li>Macdonald, G. (1957). <i>The Epidemiology and Control of Malaria</i>. Oxford University Press.</li>
+        <li>Mandal, S., Sarkar, R. R. &amp; Sinha, S. (2011). Mathematical models of malaria – a review. <i>Malaria Journal</i> 10, 202.</li>
+        <li>National Malaria Elimination Programme, Ghana Health Service (2024). National Malaria Elimination Strategic Plan of Ghana 2024–2028.</li>
+        <li>Pallets Projects. Flask Web Framework Documentation. <a href="https://flask.palletsprojects.com/">flask.palletsprojects.com</a></li>
+        <li>Ross, R. (1911). <i>The Prevention of Malaria</i> (2nd ed.). John Murray.</li>
+        <li>Smith, D. L. et al. (2012). Ross, Macdonald, and a Theory for the Dynamics and Control of Mosquito-Transmitted Pathogens. <i>PLoS Pathogens</i> 8(4), e1002588.</li>
+        <li>van den Driessche, P. &amp; Watmough, J. (2002). Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission. <i>Mathematical Biosciences</i> 180, 29–48.</li>
+        <li>Virtanen, P. et al. (2020). SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. <i>Nature Methods</i> 17, 261–272.</li>
+        <li>World Health Organization (2024). <i>World Malaria Report 2024</i>.</li>
+        <li>WHO Regional Office for Africa (2023). Ghana: Country Health Profile.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+{% endblock %}

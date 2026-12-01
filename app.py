@@ -77,6 +77,27 @@ def classic():
     return render_template("classic.html", defaults=mm.Params().__dict__)
 
 
+# Documentation pages (presentation only; all numbers come from the API).
+@app.route("/model")
+def model():
+    return render_template("model.html")
+
+
+@app.route("/findings")
+def findings():
+    return render_template("findings.html")
+
+
+@app.route("/verify")
+def verify():
+    return render_template("verify.html")
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
 @app.post("/api/simulate")
 def api_simulate():
     p = params_from(request.get_json(force=True, silent=True) or {})

@@ -5,39 +5,47 @@
 <div class="doc wrap">
   <header class="doc-head">
     <p class="eyebrow">How it works</p>
-    <h1>A village, its mosquitoes, and the bite that links them</h1>
-    <p>500 villagers and 1,000 mosquitoes, updated one day at a time with the difference equations of Gordon &amp; Guilfoos, Chapter 14.</p>
+    <h1>One bite, two victims</h1>
+    <p><span class="num-mono">500</span> people · <span class="num-mono">1,000</span> mosquitoes · <mark>updated every day</mark></p>
   </header>
 
   <section aria-labelledby="loop">
-    <h2 id="loop">The transmission loop</h2>
+    <h2 id="loop">The loop</h2>
     <div class="grid three">
-      <div class="card"><p class="eyebrow">1 · Bite</p><p>A healthy mosquito bites a <b>sick</b> villager and becomes infected for life.</p></div>
-      <div class="card"><p class="eyebrow">2 · Bite</p><p>An infected mosquito bites a <b>healthy</b> villager, who becomes sick.</p></div>
-      <div class="card"><p class="eyebrow">3 · Outcome</p><p>Sick villagers recover (back to healthy), become immune, or die.</p></div>
+      <div class="card step"><p class="step-n">1</p><p>A mosquito bites a <b class="red">sick</b> person and <em class="big-word">carries malaria</em> for life.</p></div>
+      <div class="card step"><p class="step-n">2</p><p>It bites a <b class="blue">healthy</b> person, who <mark>falls sick</mark>.</p></div>
+      <div class="card step"><p class="step-n">3</p><p>The sick person <span class="caps">recovers</span>, becomes <b class="gold">immune</b>, or <b class="red">dies</b>.</p></div>
     </div>
   </section>
 
   <section aria-labelledby="comps">
-    <h2 id="comps">Compartments</h2>
+    <h2 id="comps">The groups</h2>
     <div class="grid two">
       <div class="card grid">
-        <p class="eyebrow">Villagers</p>
-        <div class="comp"><span class="dot h"></span><div><h3>Healthy H</h3><p>Susceptible. Born healthy; infected by bites from infected mosquitoes.</p></div></div>
-        <div class="comp"><span class="dot s"></span><div><h3>Sick S</h3><p>Infected and infectious. Recover, gain immunity, or die.</p></div></div>
-        <div class="comp"><span class="dot i"></span><div><h3>Immune I</h3><p>Permanently protected; die only of natural causes.</p></div></div>
-        <div class="comp"><span class="dot r"></span><div><h3>Remission R</h3><p>Relapse extension: dormant parasites, may fall sick again.</p></div></div>
+        <p class="eyebrow">People</p>
+        <div class="comp"><span class="dot h"></span><div><h3>Healthy <span class="sym">H</span></h3><p>Can <mark>catch</mark> malaria.</p></div></div>
+        <div class="comp"><span class="dot s"></span><div><h3>Sick <span class="sym">S</span></h3><p><b class="red">Spreads</b> it to mosquitoes.</p></div></div>
+        <div class="comp"><span class="dot i"></span><div><h3>Immune <span class="sym">I</span></h3><p>Protected <span class="caps">for good</span>.</p></div></div>
+        <div class="comp"><span class="dot r"></span><div><h3>Remission <span class="sym">R</span></h3><p>Hidden parasite; may <b class="plum">relapse</b>.</p></div></div>
       </div>
       <div class="card grid">
         <p class="eyebrow">Mosquitoes</p>
-        <div class="comp"><span class="dot hm"></span><div><h3>Healthy Hm</h3><p>Uninfected. All mosquitoes are born healthy.</p></div></div>
-        <div class="comp"><span class="dot im"></span><div><h3>Infected Im</h3><p>Infected for life after biting a sick villager.</p></div></div>
+        <div class="comp"><span class="dot hm"></span><div><h3>Healthy <span class="sym">Hm</span></h3><p>Every mosquito is <span class="caps">born clean</span>.</p></div></div>
+        <div class="comp"><span class="dot im"></span><div><h3>Infected <span class="sym">Im</span></h3><p>One bite on a sick person: <b class="red">infected for life</b>.</p></div></div>
       </div>
     </div>
   </section>
 
+  <section aria-labelledby="key">
+    <h2 id="key">The key number</h2>
+    <div class="card key">
+      <p class="key-big"><span class="r0">R<sub>0</sub> = <span class="num-mono">2.38</span></span></p>
+      <p>Above <b class="red">1</b> → the outbreak <mark>grows</mark>. Below <b class="blue">1</b> → it <span class="caps">dies out</span>.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="eqs">
-    <h2 id="eqs">Difference equations</h2>
+    <h2 id="eqs">The equations <span class="note-inline">for the panel</span></h2>
 <pre class="eq" aria-label="Model equations">H(t+1)  = H  + b·N + (1−p)·γ·S − d·H − β′·H·Im/M
 S(t+1)  = S  + β′·H·Im/M + ρ·R − (γ + ι + δ + d)·S
 I(t+1)  = I  + ι·S − d·I
@@ -50,23 +58,23 @@ R₀ = √( β′·H₀/mb · β′/((N₀+1)(γ+ι+δ+d)) )        epidemic onl
   </section>
 
   <section aria-labelledby="asm">
-    <h2 id="asm">Assumptions</h2>
+    <h2 id="asm">What we assume</h2>
     <div class="card">
       <ol class="list">
-        <li><b>A1</b><span>Closed, well-mixed village: no migration; every mosquito equally likely to bite every villager.</span></li>
-        <li><b>A2</b><span>No incubation period: infectious as soon as infected.</span></li>
-        <li><b>A3</b><span>All people and mosquitoes are born healthy.</span></li>
-        <li><b>A4</b><span>Constant rates, one-day steps (relaxed by seasonality).</span></li>
-        <li><b>A5</b><span>Recovered villagers become fully susceptible (relaxed by relapse).</span></li>
-        <li><b>A6</b><span>Immunity is permanent.</span></li>
-        <li><b>A7</b><span>Only sick villagers die of malaria.</span></li>
-        <li><b>A8</b><span>Infected mosquitoes never recover and die at the same rate as healthy ones.</span></li>
-        <li><b>A9</b><span>Infections scale with the infected fraction of the other population.</span></li>
-        <li><b>A10</b><span>Populations are continuous, so the model is deterministic.</span></li>
+        <li><b>A1</b><span><mark>Closed</mark> village; everyone mixes.</span></li>
+        <li><b>A2</b><span>Infectious <span class="caps">at once</span>, no waiting period.</span></li>
+        <li><b>A3</b><span>Everyone is <b class="blue">born healthy</b>.</span></li>
+        <li><b>A4</b><span>Rates stay <span class="caps">fixed</span> (unless seasons are on).</span></li>
+        <li><b>A5</b><span>Recovered people can <b class="red">catch it again</b> (unless relapse is on).</span></li>
+        <li><b>A6</b><span>Immunity lasts <mark>forever</mark>.</span></li>
+        <li><b>A7</b><span>Only <b class="red">sick</b> people die of malaria.</span></li>
+        <li><b>A8</b><span>Infected mosquitoes <span class="caps">never recover</span>.</span></li>
+        <li><b>A9</b><span>More infected around you → <mark>more infections</mark>.</span></li>
+        <li><b>A10</b><span>Counts can be <em>fractions</em>: no randomness.</span></li>
       </ol>
     </div>
   </section>
 
-  <p style="margin-top: var(--s6)"><a class="btn" href="/#sim">Try it in the simulator</a></p>
+  <p style="margin-top: var(--s6)"><a class="btn" href="/?skiphero=1">Try it in the simulator</a></p>
 </div>
 {% endblock %}

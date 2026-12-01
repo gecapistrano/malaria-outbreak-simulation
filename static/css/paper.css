@@ -337,7 +337,7 @@ input:focus-visible + .track-sw { outline: 2px solid var(--blood); outline-offse
   color: var(--text); font-size: 14px;
 }
 .paper .list li { font-size: 15px; color: var(--muted); }
-.paper .list li b { color: var(--blood); font-family: var(--font-mono); font-size: 18px; font-weight: 400; }
+.paper .list li > b { color: var(--blood); font-family: var(--font-mono); font-size: 18px; font-weight: 400; }
 
 /* findings */
 .paper .finding .big { font: 900 clamp(42px, 5.4vw, 66px)/1 var(--font-display); color: var(--text); }
@@ -517,3 +517,34 @@ body.no-hero .sim-sheet { box-shadow: none; border-top: 0; }
   .lede-long { display: none; }
   .lede-short { display: inline; }
 }
+
+/* ---------- emphasis inside sentences (print style) ---------- */
+.paper mark { background: linear-gradient(transparent 58%, rgba(201, 155, 31, .45) 58%); color: inherit; padding: 0 .1em; }
+.paper .red { color: var(--blood); }
+.paper .blue { color: var(--c-h); }
+.paper .gold { color: var(--c-i); }
+.paper .plum { color: var(--c-r); }
+.paper .caps { font-variant: small-caps; letter-spacing: .06em; font-weight: 700; text-transform: lowercase; }
+.paper .big-word { font: italic 900 1.22em/1 var(--font-display); font-style: normal; }
+.paper .num-mono { font-family: var(--font-mono); font-size: 1.25em; font-style: normal; color: var(--blood); }
+.paper .sym { font: 400 .8em var(--font-mono); color: var(--faint); margin-left: 4px; }
+.paper .note-inline { font: italic 400 12px var(--serif); letter-spacing: 0; text-transform: none; color: var(--faint); }
+
+/* shorter header on the doc pages */
+.paper .doc-head h1 { font-size: clamp(28px, 3.6vw, 46px); }
+.paper .doc-head p { font-size: clamp(15px, 1.4vw, 18px); }
+
+/* how it works: numbered steps and the key number */
+.paper .step { position: relative; padding-top: var(--s5); }
+.paper .step-n {
+  position: absolute; top: -18px; left: var(--s4); margin: 0; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blood); color: var(--paper); font: 900 18px/1 var(--font-display);
+}
+.paper .step p { font-size: 17px; line-height: 1.5; margin: 0; }
+.paper .card.key { display: flex; align-items: center; gap: var(--s6); flex-wrap: wrap; }
+.paper .key-big { margin: 0; font: 900 clamp(34px, 4vw, 52px)/1 var(--font-display); }
+.paper .key-big .num-mono { font-size: 1em; }
+.paper .card.key p:last-child { font-size: 18px; margin: 0; }
+.paper .doc .card .key-big { margin: 0; font: 900 clamp(34px, 4vw, 52px)/1 var(--font-display); }
+.paper .doc .card.key p:last-child { font-size: 19px; }
+.paper .doc .card.step p:not(.step-n) { font-size: 17px; line-height: 1.5; }

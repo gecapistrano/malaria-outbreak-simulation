@@ -83,6 +83,7 @@ export function createTimeline({ range, play, out, speed, season, status }) {
       setDay(day, { force: true });
     },
     seek(d) { pause(); setDay(d, { force: true }); },
+    play() { if (!playing) startPlay(); },
     get day() { return day; },
     get playing() { return playing; },
     canAutoplay: () => !reducedMotion(),

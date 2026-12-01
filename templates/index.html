@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Malaria Outbreak Simulation{% endblock %}
 {% block head %}
+<script type="importmap">
+{ "imports": { "three": "{{ url_for('static', filename='vendor/three/three.module.min.js') }}" } }
+</script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}">
 {% endblock %}
 {% block body_class %}page-sim{% endblock %}

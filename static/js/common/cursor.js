@@ -131,22 +131,27 @@
       ctx.save();
       ctx.translate(b.x, b.y); ctx.rotate(head); ctx.scale(S, S);
       ctx.lineCap = "round";
-      // legs: three thin pairs trailing back
-      ctx.strokeStyle = col + 0.55 * fade + ")";
-      ctx.lineWidth = 0.35;
+      // six legs: three per side, each bent at a knee (front reaches forward, middle sideways,
+      // hind stretches back), all starting from the thorax
+      ctx.strokeStyle = col + 0.6 * fade + ")";
+      ctx.lineWidth = 0.3;
       ctx.beginPath();
-      for (const [x0, dx, dy] of [[0.8, -1.6, 2.6], [0, -2.6, 2.8], [-0.8, -3.6, 2.4]]) {
-        ctx.moveTo(x0, 0.3); ctx.lineTo(x0 + dx, dy);
-        ctx.moveTo(x0, -0.3); ctx.lineTo(x0 + dx, -dy);
+      for (const s of [-1, 1]) {
+        //            hip           knee              foot
+        for (const [hx, kx, ky, fx, fy] of [[1.0, 2.2, 1.6, 3.4, 2.6], [0.6, 0.6, 2.0, -0.4, 3.3], [0.2, -1.4, 1.8, -3.6, 2.9]]) {
+          ctx.moveTo(hx, s * 0.5); ctx.lineTo(kx, s * ky); ctx.lineTo(fx, s * fy);
+        }
       }
       ctx.stroke();
-      // wings: two long translucent blades that flicker
-      ctx.fillStyle = col + (0.12 + 0.18 * flap) * fade + ")";
-      const spread = 0.35 + flap * 0.35;
+      // one pair of wings: two translucent blades from the thorax, swept back, beating
+      const sweep = 0.42 + flap * 0.4;
       for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(-1.4, s * 1.4, 2.6, 0.75, s * spread, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.save();
+        ctx.translate(0.4, s * 0.4); ctx.rotate(Math.PI + s * -sweep);
+        ctx.beginPath(); ctx.ellipse(2.4, 0, 2.5, 0.8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = col + (0.14 + 0.14 * flap) * fade + ")"; ctx.fill();
+        ctx.strokeStyle = col + 0.45 * fade + ")"; ctx.lineWidth = 0.18; ctx.stroke();
+        ctx.restore();
       }
       // body: thorax + long abdomen
       ctx.fillStyle = col + 0.92 * fade + ")";

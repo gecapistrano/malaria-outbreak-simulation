@@ -84,12 +84,13 @@ export function createIntro({ scene, camera, world, A, controls, overview, setDO
   const toWorld = (v) => hut.localToWorld(v.clone());
   hut.updateMatrixWorld(true);
 
-  // lantern on the floor: warm light that casts shadows only during the intro
+  // lantern on the floor: a warm light. It never casts shadows and is never added/removed at
+  // runtime, because changing the scene's light setup forces every material to recompile (a
+  // multi-second freeze). Only its brightness changes.
   const lamp = A.models.vintage_oil_lamp.scene.clone(true);
   lamp.position.set(1.0, 1.04, -0.95); hut.add(lamp);
   const lampLight = new THREE.PointLight("#ffb062", 2.2, 8, 1.8);
-  lampLight.position.set(1.0, 1.35, -0.95); lampLight.castShadow = false;
-  lampLight.shadow.mapSize.set(512, 512); lampLight.shadow.bias = -0.002; hut.add(lampLight);
+  lampLight.position.set(1.0, 1.35, -0.95); lampLight.castShadow = false; hut.add(lampLight);
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("255,170,80"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 }));
   flame.position.set(1.0, 1.3, -0.95); flame.scale.setScalar(0.35); hut.add(flame);
 
@@ -122,7 +123,7 @@ export function createIntro({ scene, camera, world, A, controls, overview, setDO
   const netFaceZ = intro.sleepSpot.z + 0.575;
 
   // dust motes drifting in the lamplight
-  const DUST = 420, dp = new Float32Array(DUST * 3);
+  const DUST = 260, dp = new Float32Array(DUST * 3);
   for (let k = 0; k < DUST; k++) dp.set([(r() - 0.5) * 2.6, 1.1 + r() * 1.8, (r() - 0.5) * 2.6], k * 3);
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dp, 3));
   const dustMat = new THREE.PointsMaterial({ color: "#ffd9a0", size: 0.006, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -144,7 +145,7 @@ export function createIntro({ scene, camera, world, A, controls, overview, setDO
     running = false;
     if (tl) tl.kill();
     mos.group.visible = false; net.visible = false; dustMat.opacity = 0;
-    lampLight.castShadow = false; lampLight.intensity = 2.2;
+    lampLight.intensity = 2.2;
     setDOF(false); setNear(0.1);
     camera.position.copy(overview.pos); controls.target.copy(overview.target); camera.lookAt(overview.target);
     controls.enabled = true; controls.update();
@@ -163,7 +164,7 @@ export function createIntro({ scene, camera, world, A, controls, overview, setDO
       controls.enabled = false;
       stage.classList.add("intro-on"); // hide counts, legend and buttons during the cinematic
       setNear(0.004);
-      lampLight.castShadow = true; lampLight.intensity = 3.2;
+      lampLight.intensity = 3.2;
       net.visible = nets > 0;
       mos.group.visible = true; mos.feed(0); mos.legsLanded(0);
       veil.hidden = false; cap.textContent = "Night. Somewhere in the village, a mosquito is looking for blood.";
@@ -241,5 +242,9 @@ export function createIntro({ scene, camera, world, A, controls, overview, setDO
     });
   }
 
-  return { play, skip: finish, get running() { return running; } };
+  /** Make the intro-only objects visible (or hide them again) so their shaders can be compiled
+   *  up front, during the loading screen, instead of stalling the first Play. */
+  function prepare(on) { mos.group.visible = on; net.visible = on; dust.visible = true; }
+
+  return { play, skip: finish, prepare, get running() { return running; } };
 }

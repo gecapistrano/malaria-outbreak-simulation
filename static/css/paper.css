@@ -699,3 +699,16 @@ body.no-hero .sim-sheet { box-shadow: none; border-top: 0; }
 }
 .stage.intro-on .night-hud, .stage.intro-on .stage-legend, .stage.intro-on .stage-badge,
 .stage.intro-on .night-tools, .stage.intro-on .hut-card { opacity: 0; pointer-events: none; transition: opacity .4s; }
+.night-nav { position: absolute; z-index: 3; right: var(--s4); top: 74px; display: flex; flex-direction: column; gap: 4px; }
+.night-nav button {
+  width: 32px; height: 32px; cursor: pointer; font: 700 18px/1 var(--serif); color: #efe6d2;
+  background: rgba(11, 15, 23, .6); border: 1px solid rgba(239, 230, 210, .4); border-radius: 2px;
+}
+.night-nav button:hover { background: var(--blood); border-color: var(--blood); }
+.paper .night-hint { top: auto; left: 50%; bottom: calc(var(--s4) + 74px); transform: translateX(-50%); white-space: nowrap; }
+.stage.intro-on .night-nav, .stage.intro-on .night-hint { opacity: 0; pointer-events: none; }
+@media (max-width: 720px) { .night-nav { top: 64px; } }
+.paper .night-legend i { width: 12px; height: 12px; border-radius: 50%; outline: none; box-shadow: none; }
+.paper .night-legend .lg-h { background: #4f9bea; } .paper .night-legend .lg-s { background: #ff3b2f; }
+.paper .night-legend .lg-i { background: #f0b429; } .paper .night-legend .lg-r { background: #c07ad0; }
+.paper .night-legend .lg-m { width: 6px; height: 6px; } .paper .night-legend .lg-mi { width: 8px; height: 8px; }

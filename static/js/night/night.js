@@ -25,7 +25,7 @@ import { reducedMotion } from "../common/motion.js";
 
 const gsap = window.gsap;
 const GrainVignette = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.045 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.28 }, uGrain: { value: 0.035 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uVig, uGrain; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*7.0) * 43758.5453); }
@@ -41,15 +41,16 @@ export function createNightVillage(container, { onReady } = {}) {
   try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); }
   catch (err) { console.warn("WebGL not available", err); return null; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.55;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // shadows are refreshed every few frames in the loop
   container.prepend(renderer.domElement);
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute("aria-label", "Night village: villagers and mosquitoes following the simulation");
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2("#0a1220", 0.016);
+  scene.fog = new THREE.FogExp2("#131d33", 0.011);
   const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 600);
   const overview = {
     pos: new THREE.Vector3(Math.sin(CAMERA_AZ) * 44, 21, Math.cos(CAMERA_AZ) * 44),
@@ -57,34 +58,68 @@ export function createNightVillage(container, { onReady } = {}) {
   };
   camera.position.copy(overview.pos);
   const controls = new OrbitControls(camera, renderer.domElement);
+  // drag = turn, right-drag / shift+drag / two fingers = move across the ground, wheel = zoom.
+  // The point looked at stays within PAN_LIMIT metres of the village centre (see clampView).
   Object.assign(controls, { enableDamping: true, dampingFactor: 0.06, autoRotate: !reducedMotion(), autoRotateSpeed: 0.25,
-    minDistance: 9, maxDistance: 75, maxPolarAngle: 1.36, minPolarAngle: 0.2, enablePan: false });
+    minDistance: 8, maxDistance: 60, maxPolarAngle: 1.36, minPolarAngle: 0.2,
+    enablePan: true, screenSpacePanning: false, panSpeed: 0.8, zoomSpeed: 0.9 });
+  const PAN_LIMIT = 24;
+  const tmpV = new THREE.Vector3();
+  /** Keep the view near the village: clamp the target, carrying the camera along with it. */
+  function clampView() {
+    const t = controls.target;
+    tmpV.copy(t);
+    const d = Math.hypot(t.x, t.z);
+    if (d > PAN_LIMIT) { t.x *= PAN_LIMIT / d; t.z *= PAN_LIMIT / d; }
+    t.y = Math.min(4, Math.max(0.5, t.y));
+    camera.position.add(tmpV.subVectors(t, tmpV)); // move the camera by the same correction
+  }
+  controls.addEventListener("change", clampView);
+  /** Zoom buttons (handy on trackpads): move towards / away from the target within the limits. */
+  function zoomBy(f) {
+    const off = tmpV.subVectors(camera.position, controls.target);
+    const len = Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * f));
+    off.setLength(len);
+    const goal = controls.target.clone().add(off);
+    controls.autoRotate = false;
+    if (gsap && !reducedMotion()) gsap.to(camera.position, { x: goal.x, y: goal.y, z: goal.z, duration: 0.45, ease: "power2.out" });
+    else camera.position.copy(goal);
+  }
   controls.target.copy(overview.target);
   let resumeSpin = 0;
   controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(resumeSpin); });
   controls.addEventListener("end", () => { clearTimeout(resumeSpin); resumeSpin = setTimeout(() => { if (!card.hidden) return; controls.autoRotate = !reducedMotion(); }, 9000); });
 
   // lights: cool moon key light, faint sky fill; lamps and fire added after the world loads
-  const moon = new THREE.DirectionalLight("#b4c6ff", 1.5);
+  const moon = new THREE.DirectionalLight("#c3d2ff", 2.3);
   moon.position.set(26, 44, 34); // on the camera's side so faces the viewer sees are moonlit
   moon.castShadow = true;
   Object.assign(moon.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 5, far: 140 });
   moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.03;
   scene.add(moon, moon.target);
-  scene.add(new THREE.HemisphereLight("#5d72aa", "#2a2016", 0.95));
+  scene.add(new THREE.HemisphereLight("#7d90c4", "#3a2c1e", 1.6));
 
   // ---------- overlays ----------
   const loader = el("div", "night-loading", `<div class="nl-box"><p class="nl-k">Developing the photograph</p><div class="nl-bar"><i></i></div><p class="nl-p">0%</p></div>`);
   const hud = el("div", "night-hud", "");
   const tools = el("div", "night-tools", `<span>Quality</span><button data-q="auto" aria-pressed="true">Auto</button><button data-q="low">Low</button><button data-q="high">High</button>`);
+  const nav = el("div", "night-nav", `<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="home" aria-label="Back to the whole village" title="Whole village">⌂</button>`);
+  const navHint = el("div", "stage-hint night-hint", "Drag to turn · right-drag to move · scroll or +/− to zoom");
   const card = el("div", "hut-card", "");
   const legend = el("div", "stage-legend night-legend", `
-    <span><i class="lg-h"></i>Healthy · walking</span><span><i class="lg-s"></i>Sick · on a mat, red marker</span>
-    <span><i class="lg-i"></i>Immune · gold ring</span><span class="lg-r-wrap" hidden><i class="lg-r"></i>May fall sick again · plum ring</span>
+    <span><i class="lg-h"></i>Healthy · blue circle</span><span><i class="lg-s"></i>Sick · red circle, on a mat</span>
+    <span><i class="lg-i"></i>Immune · gold circle</span><span class="lg-r-wrap" hidden><i class="lg-r"></i>May fall sick again · plum circle</span>
     <span><i class="lg-m"></i>Mosquito</span><span><i class="lg-mi"></i>Carrying malaria</span>`);
   const badge = el("div", "stage-badge", "");
   card.hidden = true;
-  container.append(loader, hud, tools, card, legend, badge);
+  container.append(loader, hud, tools, nav, navHint, card, legend, badge);
+  nav.addEventListener("click", (e) => {
+    const z = e.target.closest("button")?.dataset.z;
+    if (z === "in") zoomBy(0.75);
+    else if (z === "out") zoomBy(1 / 0.75);
+    else if (z === "home") { card.hidden = true; flyTo(overview.pos, overview.target); controls.autoRotate = !reducedMotion(); }
+  });
+  renderer.domElement.addEventListener("pointerdown", () => navHint.classList.add("gone"), { once: true });
   function el(tag, cls, html) { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; return n; }
 
   // ---------- quality ----------
@@ -140,7 +175,9 @@ export function createNightVillage(container, { onReady } = {}) {
     gtao.enabled = q === "high";
     const size = q === "low" ? 1024 : 2048;
     if (moon.shadow.mapSize.x !== size) { moon.shadow.mapSize.set(size, size); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
-    pointLights.forEach((l, i) => { l.visible = q === "high" || i === 0; });
+    // dim (never remove) extra lights on Low: removing lights would recompile every material
+    pointLights.forEach((l, i) => { l.userData.on = q === "high" || i === 0 ? 1 : 0; });
+    renderer.shadowMap.needsUpdate = true;
     resize();
   }
 
@@ -162,7 +199,7 @@ export function createNightVillage(container, { onReady } = {}) {
       A.hdr.mapping = THREE.EquirectangularReflectionMapping;
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromEquirectangular(A.hdr).texture;
-      scene.background = A.hdr; scene.backgroundIntensity = 0.55; scene.backgroundBlurriness = 0.015;
+      scene.background = A.hdr; scene.backgroundIntensity = 0.85; scene.backgroundBlurriness = 0.015;
       world = buildWorld(scene, A, { quality });
       // real lights: the fire plus the lamps nearest the plaza (others are emissive + halos)
       world.lamps.slice(0, 4).forEach((l, i) => {
@@ -170,17 +207,30 @@ export function createNightVillage(container, { onReady } = {}) {
         pl.position.copy(l.pos).add(new THREE.Vector3(0, i === 0 ? 0.3 : 0, 0));
         scene.add(pl); pointLights.push(pl);
       });
-      people = buildPeople(scene, A, world, { count: quality === "low" ? 24 : 36 });
+      people = buildPeople(scene, A, world, { count: quality === "low" ? 30 : 60 });
       swarm = createNightSwarm(world, 3000);
       scene.add(swarm.object);
       intro = createIntro({ scene, camera, world, A, controls, overview, stage: container,
         setDOF: (on, focus, aperture) => { bokeh.enabled = on; if (on) { bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = aperture; } },
         setNear: (n) => { if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } });
       applyQuality(quality);
-      ready = true;
-      loader.classList.add("done"); setTimeout(() => loader.remove(), 700);
-      if (data) { setData(data); if (pendingDay !== null) setDay(pendingDay); }
-      if (onReady) onReady();
+      // Pre-compile every shader now, behind the loading screen (including the intro's
+      // mosquito, net and depth-of-field pass), so pressing Play starts without a freeze.
+      loader.querySelector(".nl-k").textContent = "Preparing the scene";
+      const warm = async () => {
+        intro.prepare(true);
+        try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (_) { /* compile on first use instead */ }
+        renderer.shadowMap.needsUpdate = true;
+        bokeh.enabled = true; composer.render(0.016); bokeh.enabled = false;
+        composer.render(0.016);
+        intro.prepare(false);
+      };
+      return warm().then(() => {
+        ready = true;
+        loader.classList.add("done"); setTimeout(() => loader.remove(), 700);
+        if (data) { setData(data); if (pendingDay !== null) setDay(pendingDay); }
+        if (onReady) onReady();
+      });
     })
     .catch((err) => { console.error(err); loader.querySelector(".nl-k").textContent = "Could not load the night village. Try the Classic style."; });
 
@@ -212,7 +262,7 @@ export function createNightVillage(container, { onReady } = {}) {
       hud.innerHTML =
         `<b class="h">${fmt(h, 0)}</b> healthy · <b class="s">${fmt(s, 0)}</b> sick · <b class="i">${fmt(i, 0)}</b> immune` +
         (p.relapse ? ` · <b class="r">${fmt(r, 0)}</b> may relapse` : "") +
-        `<br><span>1 figure ≈ ${fmt(per, 0)} people · ${fmt(Math.round(st.Im), 0)} of ${fmt(Math.round(st.M), 0)} mosquitoes carry malaria` +
+        `<br><span>Counts are exact · ${people.figures.length} figures shown, each ≈ ${fmt(per, 0)} people · ${fmt(Math.round(st.Im), 0)} of ${fmt(Math.round(st.M), 0)} mosquitoes carry malaria` +
         (st.M > swarm.max ? ` · each speck ≈ ${fmt(st.M / swarm.max, 0)} mosquitoes` : "") +
         (p.net_coverage > 0 ? ` · nets $${fmt(data.net_cost, 0)}` : "") + "</span>";
       badge.innerHTML = `<b>Day ${whole.toLocaleString()}</b>${p.seasonal ? `<span>${seasonAt(day)}</span>` : ""}`;
@@ -257,7 +307,7 @@ export function createNightVillage(container, { onReady } = {}) {
   }
 
   // ---------- render loop ----------
-  let raf = 0, prev = performance.now(), visible = true, slow = 0, frames = 0;
+  let raf = 0, prev = performance.now(), visible = true, slow = 0, frames = 0, frameNo = 0;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(container);
   function loop(now) {
     raf = requestAnimationFrame(loop);
@@ -267,12 +317,20 @@ export function createNightVillage(container, { onReady } = {}) {
     world.update(t, dt);
     people.update(dt, t);
     swarm.uniforms.uTime.value = t;
-    pointLights.forEach((l, i) => { l.intensity = (i === 0 ? 14 : 7) * (0.9 + Math.sin(t * (i ? 7 : 11) + i) * 0.05 + Math.sin(t * 17.3 + i * 3) * 0.04); });
+    pointLights.forEach((l, i) => { l.intensity = (l.userData.on ?? 1) * (i === 0 ? 16 : 9) * (0.9 + Math.sin(t * (i ? 7 : 11) + i) * 0.05 + Math.sin(t * 17.3 + i * 3) * 0.04); });
     grain.uniforms.uTime.value = t;
-    if (!(intro && intro.running)) controls.update();
+    const inIntro = !!(intro && intro.running);
+    if (!inIntro) controls.update();
+    // shadows: refresh every 2nd frame (every 3rd during the intro) instead of every frame
+    frameNo++;
+    if (frameNo % (inIntro ? 3 : 2) === 0) renderer.shadowMap.needsUpdate = true;
+    // ambient occlusion pauses during the intro (the camera is inside a dark hut anyway)
+    const ao = gtao.enabled;
+    if (inIntro) gtao.enabled = false;
     composer.render(dt);
-    // automatic quality: drop to Low if frames stay slow
-    if (qMode === "auto" && quality === "high" && ++frames > 90) { if (dt > 0.034) slow++; else slow = Math.max(0, slow - 1); if (slow > 75) applyQuality("low"); }
+    gtao.enabled = ao;
+    // automatic quality: drop to Low if frames stay slow (never mid-intro: it would cause a hitch)
+    if (!inIntro && qMode === "auto" && quality === "high" && ++frames > 90) { if (dt > 0.034) slow++; else slow = Math.max(0, slow - 1); if (slow > 75) applyQuality("low"); }
   }
   raf = requestAnimationFrame(loop);
 
@@ -280,7 +338,7 @@ export function createNightVillage(container, { onReady } = {}) {
     cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose();
     if (intro && intro.running) intro.skip();
     renderer.dispose(); renderer.forceContextLoss();
-    [renderer.domElement, loader, hud, tools, card, legend, badge].forEach((n) => n.remove());
+    [renderer.domElement, loader, hud, tools, nav, navHint, card, legend, badge].forEach((n) => n.remove());
     container.querySelectorAll(".intro-veil").forEach((n) => n.remove());
   }
 

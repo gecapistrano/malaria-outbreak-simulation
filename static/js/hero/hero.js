@@ -409,7 +409,7 @@ function scrollStory(legs, wing) {
       // mosquito flies away, so there is no empty stretch of paper afterwards.
       trigger: "#hero", start: "top top", end: "+=100%", pin: true, pinSpacing: false, scrub: 0.6,
       onUpdate: (st) => {
-        wing.timeScale(1 + 2 * clamp(st.progress * 2)); // wings speed up a little, no flicker
+        wing.timeScale(1 + 3 * clamp(st.progress * 2)); // wings speed up moderately, no flicker
         body.classList.toggle("on-paper", st.progress < 0.8);
       },
       onLeave: () => idle.loops.forEach((l) => l.pause()),
@@ -433,14 +433,15 @@ function scrollStory(legs, wing) {
     .to("#leg-fl, #leg-fn", { rotation: 16, svgOrigin: "430 268", duration: 0.2, ease: "power2.out" }, 0.03)
     .to("#leg-mf, #leg-mn", { rotation: -10, svgOrigin: "452 278", duration: 0.2, ease: "power2.out" }, 0.03)
     .to("#leg-hf, #leg-hn", { rotation: -22, svgOrigin: "470 276", duration: 0.22, ease: "power2.out" }, 0.03)
-    .to("#mosquito", { y: -18, rotation: -3, duration: 0.16, ease: "sine.out" }, 0.02);
-  // flight: a short, calm drift to the right with a soft rise (no need to leave the screen;
-  // the simulator sheet covers it). Gentle easing keeps the scrubbed motion smooth.
+    .to("#mosquito", { y: -22, rotation: -4, duration: 0.16, ease: "sine.out" }, 0.02);
+  // flight: a smooth climbing arc to the upper right, covering a clear distance; the
+  // simulator sheet covers it before it needs to leave the screen. Sine easing keeps the
+  // scrubbed motion calm in both directions.
   tl.to("#mosquito", {
-    motionPath: { path: [{ x: 0, y: -18 }, { x: 90, y: -42 }, { x: 220, y: -56 }], curviness: 1 },
+    motionPath: { path: [{ x: 0, y: -22 }, { x: 150, y: -95 }, { x: 320, y: -200 }, { x: 480, y: -300 }], curviness: 1.1 },
     duration: 0.66, ease: "sine.inOut",
   }, 0.16)
-    .to("#mosquito", { rotation: -6, scale: 0.9, duration: 0.66, ease: "sine.inOut" }, 0.16)
+    .to("#mosquito", { rotation: -14, scale: 0.75, duration: 0.66, ease: "sine.inOut" }, 0.16)
     .to(["#wings", "#wing-far-wrap"], { opacity: 0.7, duration: 0.3, ease: "sine.inOut" }, 0.12);
   // the skin slides off to the left
   tl.to("#skin", { x: -1900, rotation: -7, svgOrigin: "0 680", duration: 0.6, ease: "power2.inOut" }, 0.22);

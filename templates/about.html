@@ -11,10 +11,23 @@
 
   <section aria-labelledby="team">
     <h2 id="team">Team</h2>
+    {% set li %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4z"/></svg>{% endset %}
     <div class="grid three team">
-      <div class="card"><h3>Jose Uriel V. Ricafrente</h3><p>Conceptual model and concept map, Python implementation and verification tests.</p></div>
-      <div class="card"><h3>Gem Erien A. Capistrano</h3><p>Simulation runs, sensitivity analysis, tables and graphs.</p></div>
-      <div class="card"><h3>Justine Nicol D. Lagajino</h3><p>Problem statement and objectives, validation data, demonstration web site and video, conclusion and references.</p></div>
+      <a class="card team-card" href="https://www.linkedin.com/in/urielricafrente/" target="_blank" rel="noopener noreferrer">
+        <h3>Jose Uriel V. Ricafrente</h3>
+        <p>Designed the conceptual model and concept map, then implemented the model's difference equations in Python. Built and ran the eleven verification tests confirming that the code solves the model correctly.</p>
+        <span class="li">{{ li }}LinkedIn <span class="sr-only">(opens in a new tab)</span></span>
+      </a>
+      <a class="card team-card" href="https://www.linkedin.com/in/gemcapistrano/" target="_blank" rel="noopener noreferrer">
+        <h3>Gem Erien A. Capistrano</h3>
+        <p>Ran the simulations and sensitivity analyses, and produced the tables and graphs reported in the paper. Refined the website's interface and user experience, shaping it into a clear and accessible interactive tool.</p>
+        <span class="li">{{ li }}LinkedIn <span class="sr-only">(opens in a new tab)</span></span>
+      </a>
+      <a class="card team-card" href="https://www.linkedin.com/in/justine-lagajino-a485a43b5/" target="_blank" rel="noopener noreferrer">
+        <h3>Justine Nicol D. Lagajino</h3>
+        <p>Wrote the problem statement, objectives, conclusion and references, and gathered the Ghana data used for validation. Built the first demonstration website and recorded the narrated video that presents the simulation.</p>
+        <span class="li">{{ li }}LinkedIn <span class="sr-only">(opens in a new tab)</span></span>
+      </a>
     </div>
   </section>
 

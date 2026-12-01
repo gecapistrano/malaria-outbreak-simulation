@@ -1,47 +1,100 @@
 {% extends "base.html" %}
 {% block title %}Findings · Malaria Outbreak Simulation{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
+{% macro mini(id, title, fig, caption) -%}
+<figure class="chart-fig chart mini" id="{{ id }}">
+  <div class="chart-head"><h3>{{ title }}</h3><div class="legend"></div></div>
+  <svg role="img" aria-label="{{ title }}"></svg><div class="tip" aria-hidden="true"></div>
+  <figcaption><b>Fig. {{ fig }}.</b> {{ caption }}</figcaption>
+</figure>
+{%- endmacro %}
 {% block content %}
-<div class="doc wrap">
+<div class="doc wrap findings-page">
   <header class="doc-head">
     <p class="eyebrow">Findings</p>
-    <h1>What the model shows</h1>
-    <p>Every number on this page is computed live by the same code as the paper.</p>
+    <h1>What we found</h1>
+    <p>The paper's <b class="red">four questions</b>, answered <mark>live</mark> by the same code.</p>
   </header>
+  <p class="load-note" id="load_note">Running the model…</p>
 
-  <section aria-labelledby="key">
-    <h2 id="key" class="sr-only">Key findings</h2>
-    <div class="grid two" id="findings">
-      <article class="card finding hot"><div class="big" id="f_peak">–</div><h3>Peak of the epidemic</h3><p id="f_peak_t">Basic model, 1,500 days.</p></article>
-      <article class="card finding gold"><div class="big" id="f_imm">–</div><h3>Immunity ends the wave</h3><p id="f_imm_t">Immune villagers on day 1,500.</p></article>
-      <article class="card finding blue"><div class="big" id="f_nets">–</div><h3>Treated bed nets, 60% coverage</h3><p id="f_nets_t">Fewer cumulative infections.</p></article>
-      <article class="card finding"><div class="big" id="f_md">–</div><h3>Mosquito death rate barely matters</h3><p id="f_md_t">Change in infections when m<sub>d</sub> goes from 0.005 to 0.03.</p></article>
+  <!-- Q1 -->
+  <section class="answer" aria-labelledby="q1-h">
+    <div class="q-head"><span class="q-n">Q1</span><p class="q-ask">What happens in the first 200 days?</p><span class="q-ref">Paper §5.1 · Table 4</span></div>
+    <h2 class="q-answer" id="q1-h">Almost <mark>nothing</mark> for 100 days, then it <b class="red">takes off</b>.</h2>
+    <div class="q-body">
+      <ul class="facts">
+        <li><span class="fact-n" data-k="q1_100">–</span><span>sick on <b>day 100</b>: still hard to notice.</span></li>
+        <li><span class="fact-n red" data-k="q1_200">–</span><span>sick on <b>day 200</b>, and <span data-k="q1_200i">–</span> already immune.</span></li>
+        <li><span class="fact-n" data-k="q1_cross">–</span><span>the day <b class="red">infected mosquitoes</b> outnumber healthy ones.</span></li>
+      </ul>
+      {{ mini("f_q1", "First 200 days", 5, "Sick people stay near zero, then climb fast.") }}
+    </div>
+    <a class="see" href="/?skiphero=1&amp;preset=base200">See it in the simulator →</a>
+  </section>
+
+  <!-- Q2 -->
+  <section class="answer" aria-labelledby="q2-h">
+    <div class="q-head"><span class="q-n">Q2</span><p class="q-ask">What changes over 4 years?</p><span class="q-ref">Paper §5.2 · Table 5</span></div>
+    <h2 class="q-answer" id="q2-h">One big wave, ended by <b class="gold">immunity</b>, <span class="caps">not</span> by mosquitoes.</h2>
+    <div class="q-body">
+      <ul class="facts">
+        <li><span class="fact-n red" data-k="q2_peak">–</span><span>sick at the <b>peak</b>, on day <span data-k="q2_peakday">–</span>.</span></li>
+        <li><span class="fact-n gold" data-k="q2_cross">–</span><span>the day <b class="gold">immune</b> people outnumber healthy ones.</span></li>
+        <li><span class="fact-n gold" data-k="q2_imm">–</span><span>immune out of <span data-k="q2_pop">–</span> people after 4 years.</span></li>
+      </ul>
+      {{ mini("f_q2", "1,500 days", 6, "Healthy people fall, sick people peak once, immunity takes over.") }}
+    </div>
+    <a class="see" href="/?skiphero=1&amp;preset=base1500">See it in the simulator →</a>
+  </section>
+
+  <!-- Q3 -->
+  <section class="answer" aria-labelledby="q3-h">
+    <div class="q-head"><span class="q-n">Q3</span><p class="q-ask">Which settings matter most?</p><span class="q-ref">Paper §6.2 · Tables 7–9</span></div>
+    <h2 class="q-answer" id="q3-h"><b class="red">Biting</b> decides <em>if</em>; <b class="gold">immunity</b> decides <em>how long</em>.</h2>
+    <ul class="facts row-facts">
+      <li><span class="fact-n red" data-k="q3_bc">–</span><span>bite rate below which malaria <span class="caps">dies out</span> (R<sub>0</sub> = 1).</span></li>
+      <li><span class="fact-n gold" data-k="q3_cut">–</span><span>fewer infections when immunity is <b>100× faster</b>.</span></li>
+      <li><span class="fact-n" data-k="q3_md">–</span><span>change in infections when <b>mosquitoes die 6× faster</b>: almost none.</span></li>
+    </ul>
+    <div class="sweep card">
+      <div class="toolbar">
+        <label>Try it: change
+          <select id="sens_param">
+            <option value="beta">How often mosquitoes bite</option>
+            <option value="iota">How fast people become immune</option>
+            <option value="gamma">How many days people stay sick</option>
+            <option value="mb">New mosquitoes born each day</option>
+            <option value="md">Mosquitoes dying each day</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="sens_mine"> use my simulator settings</label>
+        <button type="button" class="btn" id="run_sens">Run</button>
+        <span class="note" style="margin:0">Each point is a full 4-year run.</span>
+      </div>
+      <div class="charts">
+        <div class="chart" id="c_sens1"><div class="chart-head"><h3>Most sick at once</h3><div class="legend"></div></div><svg role="img" aria-label="Peak sick villagers for each value"></svg><div class="tip" aria-hidden="true"></div></div>
+        <div class="chart" id="c_sens2"><div class="chart-head"><h3>People after 4 years</h3><div class="legend"></div></div><svg role="img" aria-label="Healthy and immune villagers after 4 years for each value"></svg><div class="tip" aria-hidden="true"></div></div>
+      </div>
+      <details class="tech-table"><summary>Show the numbers</summary><div class="tablewrap"><table id="sens_tbl"></table></div></details>
     </div>
   </section>
 
-  <section aria-labelledby="sens">
-    <h2 id="sens">Sensitivity</h2>
-    <div class="card">
-      <div class="toolbar">
-        <label>Parameter
-          <select id="sens_param">
-            <option value="beta">Bite rate β</option>
-            <option value="iota">Immunity rate ι</option>
-            <option value="gamma">Recovery rate γ</option>
-            <option value="mb">Mosquito birth rate m_b</option>
-            <option value="md">Mosquito death rate m_d</option>
-          </select>
-        </label>
-        <label><input type="checkbox" id="sens_mine"> Use my simulator settings</label>
-        <button type="button" class="btn" id="run_sens">Run sweep</button>
-        <span class="note" style="margin:0">1,500-day runs, as in Tables 7–8.</span>
-      </div>
-      <div class="charts">
-        <div class="card chart" id="c_sens1"><div class="chart-head"><h3>Peak sick villagers</h3><div class="legend"></div></div><svg role="img" aria-label="Peak sick villagers for each parameter value"></svg><div class="tip" aria-hidden="true"></div></div>
-        <div class="card chart" id="c_sens2"><div class="chart-head"><h3>Villagers on day 1,500</h3><div class="legend"></div></div><svg role="img" aria-label="Healthy and immune villagers on day 1,500 for each parameter value"></svg><div class="tip" aria-hidden="true"></div></div>
-      </div>
-      <div class="tablewrap"><table id="sens_tbl"></table></div>
-    </div>
+  <!-- Q4 -->
+  <section class="answer" aria-labelledby="q4-h">
+    <div class="q-head"><span class="q-n">Q4</span><p class="q-ask">What do relapse, seasons and bed nets change?</p><span class="q-ref">Paper §6.3 · Tables 10–11</span></div>
+    <h2 class="q-answer" id="q4-h"><b class="blue">Bed nets</b> help most, but <mark>cannot stop malaria alone</mark>.</h2>
+    <div class="tablewrap card flat"><table id="scen_tbl"></table></div>
+    <h3 class="sub-h">Bed nets: cost and effect <span class="note-inline">village of 500, 4 years, one net per 2 people</span></h3>
+    <div class="tablewrap card flat"><table id="nets_tbl"></table></div>
+    <p class="takeaway" id="nets_take"></p>
+  </section>
+
+  <!-- validation -->
+  <section class="answer" aria-labelledby="v-h">
+    <div class="q-head"><span class="q-n">✓</span><p class="q-ask">Does it match real life?</p><span class="q-ref">Paper §6.4 · Table 12 (Ghana)</span></div>
+    <h2 class="q-answer" id="v-h">The <b class="blue">share of sick people</b> is right; <b class="red">new cases</b> are far too many.</h2>
+    <div class="tablewrap card flat"><table id="val_tbl"></table></div>
+    <p class="takeaway">Why: in the textbook model each illness lasts <mark>one day</mark>, so one long real infection counts as many short ones. Fixing the recovery rate is the next step.</p>
   </section>
 </div>
 {% endblock %}

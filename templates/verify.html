@@ -5,19 +5,25 @@
 <div class="doc wrap">
   <header class="doc-head">
     <p class="eyebrow">Verification</p>
-    <h1>Does the code solve the model correctly?</h1>
-    <p>The 11 tests from Table 6 of the paper, run live on the server.</p>
+    <h1>Can we trust the numbers?</h1>
+    <p>Before trusting any result, we <mark>checked the code 11 ways</mark>. They run <b class="red">live</b>, right now.</p>
   </header>
-  <div class="card">
-    <div class="verify-bar">
-      <button type="button" class="btn" id="run_verify">Run all 11 tests</button>
-      <span id="verify_status" class="note" style="margin:0" aria-live="polite"></span>
+
+  <div class="verify-top">
+    <div class="verdict-big" id="verify_stamp" aria-live="polite"><span class="vb-n">…</span><span class="vb-t">checking</span></div>
+    <div class="verify-why">
+      <p>A simulation can look right and still be wrong. These checks compare the code with <b>hand calculations</b>, <b>exact math</b> and <b>common sense</b>.</p>
+      <div class="verify-tools">
+        <button type="button" class="btn" id="run_verify">Run the 11 checks again</button>
+        <label class="mini-switch"><input type="checkbox" id="tech_toggle"><span class="track-sw" aria-hidden="true"></span>Show technical terms</label>
+      </div>
+      <p class="q-ref" style="margin:0">Paper §6.1 · Table 6 · Objective O3</p>
     </div>
-    <div id="verify_list"></div>
   </div>
-  <section aria-labelledby="t9">
-    <h2 id="t9">Why T9 matters</h2>
-    <div class="card"><p class="muted" style="margin:0">T9 solves the continuous model with SciPy's RK45 and shows the Euler error shrinking in proportion to the time step: the first-order convergence expected of Euler's method. It uses γ = 1/14 so the continuous model is not stiff.</p></div>
+
+  <section aria-labelledby="checks">
+    <h2 id="checks">The checks</h2>
+    <ol class="checks" id="verify_list"></ol>
   </section>
 </div>
 {% endblock %}

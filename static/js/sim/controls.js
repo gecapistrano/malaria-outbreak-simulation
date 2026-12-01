@@ -1,6 +1,6 @@
 // The settings form: read/write values, plain-language value labels, "default" ticks,
 // per-setting reset, scenario presets and the "show technical terms" switch.
-// Values and presets are the same as the original page (classic.html).
+// Default values and presets are the paper's (Table 2 and the Table 10 scenarios).
 
 const $ = (s) => document.querySelector(s);
 const DAILY_MALARIA_DEATH = 0.00016123; // delta in malaria_model.py

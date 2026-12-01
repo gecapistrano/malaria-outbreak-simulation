@@ -13,6 +13,7 @@ Endpoints
     GET  /api/sensitivity  sweep one parameter (beta, iota, gamma, mb, md)
     GET  /api/verify       run the 11 verification tests
 """
+import functools
 import math
 import os
 from dataclasses import replace, fields
@@ -69,12 +70,6 @@ def downsample(res: dict, max_points: int = 800) -> dict:
 @app.route("/")
 def index():
     return render_template("index.html", defaults=mm.Params().__dict__)
-
-
-@app.route("/classic")
-def classic():
-    """The original single-page demo, kept unchanged as a fallback."""
-    return render_template("classic.html", defaults=mm.Params().__dict__)
 
 
 # Documentation pages (presentation only; all numbers come from the API).
@@ -148,6 +143,77 @@ def api_sensitivity():
                      "cum_infections": s["cum_infections"],
                      "deaths": s["cum_malaria_deaths"]})
     return jsonify({"param": name, "rows": rows})
+
+
+@functools.lru_cache(maxsize=1)
+def _findings():
+    """Everything the Findings page shows, computed with the paper's own functions
+    (scenarios(), bed_net_study(), simulate(), summarize()) at full resolution.
+    Read-only and deterministic, so it is computed once and cached."""
+    base = mm.Params()
+    r200 = mm.simulate(replace(base, days=200))
+    r1500 = mm.simulate(replace(base, days=1500))
+    s1500 = mm.summarize(r1500)
+    R0 = mm.basic_reproduction_number(base)
+    first = lambda mask: float(r[0]) if (r := np.flatnonzero(mask)).size else None  # noqa: E731
+
+    def at(res, day):
+        i = int(np.argmin(np.abs(res["t"] - day)))
+        return {k: float(res[k][i]) for k in ("H", "S", "I", "N", "Hm", "Im", "M")}
+
+    def small(res, keys, n=160):
+        idx = np.unique(np.linspace(0, len(res["t"]) - 1, n).round().astype(int))
+        return {k: np.round(res[k][idx], 3).tolist() for k in ("t", *keys)}
+
+    # RQ3: the same parameter values as Tables 7-9 of the paper
+    io_lo = mm.summarize(mm.simulate(replace(base, iota=0.001, days=1500)))
+    io_hi = mm.summarize(mm.simulate(replace(base, iota=0.1, days=1500)))
+    md_lo = mm.summarize(mm.simulate(replace(base, md=0.005, days=1500)))
+    md_hi = mm.summarize(mm.simulate(replace(base, md=0.03, days=1500)))
+
+    # RQ4: Table 10 scenarios
+    sc = mm.scenarios(1500)
+    scen = []
+    for name, p in sc.items():
+        s = mm.summarize(mm.simulate(p))
+        scen.append({"scenario": name, "R0": mm.basic_reproduction_number(p), **s})
+
+    # Validation against Ghana (Section 6.4, Table 12): same formulas as the paper's study
+    years, pop = 1500 / 365, 525.0
+    validation = {
+        "prevalence_pct": 100 * float(np.mean(r1500["S"])) / pop,
+        "incidence_per_1000_yr": s1500["cum_infections"] / years / pop * 1000,
+        "mortality_per_100k_yr": s1500["cum_malaria_deaths"] / years / pop * 1e5,
+    }
+    return {
+        "R0": R0,
+        "beta_c": base.beta / R0,
+        "q1": {"day100": at(r200, 100), "day200": at(r200, 200),
+               "mosq_cross_day": first(r200["Im"] > r200["Hm"]),
+               "series": small(r200, ("S", "I", "Im", "Hm"))},
+        "q2": {"summary": s1500, "immune_cross_day": first(r1500["I"] > r1500["H"]),
+               "series": small(r1500, ("H", "S", "I"))},
+        "q3": {"iota_low": io_lo, "iota_high": io_hi, "md_low": md_lo, "md_high": md_hi},
+        "scenarios": scen,
+        "nets": mm.bed_net_study(1500),
+        "validation": validation,
+    }
+
+
+def _json_safe(x):
+    """NaN/inf are not valid JSON for browsers: send them as null."""
+    if isinstance(x, float) and not math.isfinite(x):
+        return None
+    if isinstance(x, dict):
+        return {k: _json_safe(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_json_safe(v) for v in x]
+    return x
+
+
+@app.get("/api/findings")
+def api_findings():
+    return jsonify(_json_safe(_findings()))
 
 
 @app.get("/api/verify")

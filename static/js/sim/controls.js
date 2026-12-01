@@ -80,18 +80,19 @@ export function syncLabels() {
 /** Highlight the segmented choice (or net card) that matches each exact value. */
 function syncChoices() {
   document.querySelectorAll(".seg[data-for]").forEach((seg) => {
-    const v = +document.getElementById(seg.dataset.for).value;
-    let any = false;
+    const id = seg.dataset.for, v = +document.getElementById(id).value, picked = chosen.has(id);
+    let any = !picked; // an unchosen setting is "empty", not "custom"
+    seg.classList.toggle("unset", !picked);
     seg.querySelectorAll("button").forEach((b) => {
-      const on = Math.abs(+b.dataset.value - v) < 1e-9;
+      const on = picked && Math.abs(+b.dataset.value - v) < 1e-9;
       any = any || on;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.title = document.body.classList.contains("show-tech") ? `value ${b.dataset.value}` : "";
     });
     seg.classList.toggle("custom", !any); // a fine-tuned value between the choices
   });
-  const nt = $("#net_type").value;
-  document.querySelectorAll(".net-card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === nt ? "true" : "false"));
+  const nt = $("#net_type").value, ntPicked = chosen.has("net_type");
+  document.querySelectorAll(".net-card").forEach((b) => b.setAttribute("aria-pressed", ntPicked && b.dataset.value === nt ? "true" : "false"));
 }
 
 function placeTicks() {
@@ -110,13 +111,34 @@ function markPreset(name) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Nothing is pre-selected. The simulation can run once the user has either picked a
+// situation or chosen every main setting. "More settings" are optional and keep the
+// paper's normal values until changed; the two switches are plain on/off answers.
+// ---------------------------------------------------------------------------
+const MAIN = { days: "Days to watch", beta: "How often mosquitoes bite", iota: "How fast people become immune", nets: "Homes with bed nets", net_type: "Type of net" };
+const chosen = new Set();
+let notify = () => {};
+
+/** Settings still missing before the simulation can run (empty = ready). */
+export function missing() {
+  const need = ["days", "beta", "iota", "nets"];
+  if (+$("#nets").value > 0) need.push("net_type");
+  return need.filter((k) => !chosen.has(k)).map((k) => MAIN[k]);
+}
+export const isReady = () => missing().length === 0;
+
+function choose(id) { if (id) chosen.add(id); }
+
 /**
  * onEdit(): a control was moved (caller debounces the run).
- * onApply(): a preset or Reset was chosen (caller runs at once).
+ * onApply(): a preset was chosen (caller runs at once).
+ * onState(ready, missing): readiness changed or may have changed.
  */
-export function bindControls({ onEdit, onApply }) {
+export function bindControls({ onEdit, onApply, onState = () => {} }) {
+  notify = () => onState(isReady(), missing());
   document.querySelectorAll("#controls input:not(#tech_toggle), #controls select").forEach((el) => {
-    const h = () => { markPreset(null); syncLabels(); onEdit(); };
+    const h = () => { choose(el.id); markPreset(null); syncLabels(); notify(); onEdit(); };
     el.addEventListener("input", h);
     el.addEventListener("change", h);
   });
@@ -131,6 +153,7 @@ export function bindControls({ onEdit, onApply }) {
   document.querySelectorAll(".net-card").forEach((b) => {
     b.addEventListener("click", () => {
       const sel = $("#net_type");
+      choose("net_type");
       sel.value = b.dataset.value;
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     });
@@ -138,21 +161,28 @@ export function bindControls({ onEdit, onApply }) {
   document.querySelectorAll(".reset-one").forEach((b) => {
     b.addEventListener("click", () => {
       const id = b.dataset.reset;
+      choose(id);
       setControls({ [id]: DEFAULTS[id] });
       markPreset(null);
+      notify();
       onEdit();
     });
   });
   document.querySelectorAll("[data-preset]").forEach((b) => {
     b.addEventListener("click", () => {
+      Object.keys(DEFAULTS).forEach(choose); // a situation sets every parameter
       setControls({ ...DEFAULTS, ...PRESETS[b.dataset.preset] });
       markPreset(b.dataset.preset);
+      notify();
       onApply();
     });
   });
   $("#reset").addEventListener("click", () => {
+    // back to the empty state: nothing chosen, no situation, nothing to play
+    chosen.clear();
     setControls(DEFAULTS);
-    markPreset("base200");
+    markPreset(null);
+    notify();
     onApply();
   });
   const tech = $("#tech_toggle");
@@ -168,5 +198,6 @@ export function bindControls({ onEdit, onApply }) {
   }
   placeTicks();
   setControls(DEFAULTS);
-  markPreset("base200");
+  markPreset(null);
+  notify();
 }

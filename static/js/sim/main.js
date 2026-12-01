@@ -5,7 +5,7 @@
 import { simulate, rememberParams } from "../common/api.js";
 import { createChart } from "../common/charts.js";
 import { fmt } from "../common/format.js";
-import { bindControls, readParams } from "./controls.js";
+import { bindControls, readParams, isReady } from "./controls.js";
 import { createKpis } from "./kpis.js";
 import { renderTable, highlightRow, downloadCsv } from "./table.js";
 import { createTimeline } from "./timeline.js";
@@ -53,7 +53,7 @@ import("../three/village.js")
     stage.hidden = false;
     village = createVillage(stage);
     if (!village) { stage.hidden = true; return; }
-    if (last) { village.setData(last); village.setDay(timeline.day); }
+    if (last) { village.setData(last); village.setDay(timeline.day); } else village.setData(null);
   })
   .catch((err) => console.warn("3D village unavailable:", err));
 
@@ -75,8 +75,37 @@ function render(d) {
     : "";
 }
 
+const HINT = "Choose a situation or set the parameters to start.";
+
+/** Back to "nothing chosen yet": no run, nothing to play, every result empty. */
+function clearRun() {
+  last = null;
+  timeline.reset();
+  kpis.clear(HINT);
+  humans.setReveal(0); mosq.setReveal(0);
+  humans.setCursor(null); mosq.setCursor(null);
+  $("#tbl").innerHTML = `<tbody><tr class="waiting"><td colspan="99">${HINT}</td></tr></tbody>`;
+  if (village) village.setData(null);
+  $("#photo_caption").innerHTML = "<b>Fig. 2.</b> The village at dusk. Choose a situation to begin.";
+  $("#limit_note").textContent = "";
+  lastWhole = -1;
+}
+
+/** Lock or unlock play, and tell the user what is still missing. */
+function onState(ready, miss) {
+  timeline.setEnabled(ready);
+  $("#gate_msg").hidden = ready;
+  const todo = $("#todo");
+  todo.classList.toggle("done", ready);
+  todo.innerHTML = ready
+    ? "All set. Press play to watch the village."
+    : `Still to choose: ${miss.map((m) => `<b>${m}</b>`).join(", ")}. Or pick a situation above.`;
+  if (!ready) clearRun();
+}
+
 async function run() {
   clearTimeout(timer);
+  if (!isReady()) return; // locked until a situation or every main setting is chosen
   if (running) { queued = true; return; }
   running = true;
   document.body.classList.add("busy");
@@ -98,6 +127,7 @@ async function run() {
 bindControls({
   onEdit: () => { clearTimeout(timer); timer = setTimeout(run, 250); },
   onApply: run,
+  onState,
 });
 
 // Deep links for the presentation: /?preset=nets&day=591 opens that scenario at that day.
@@ -113,4 +143,6 @@ $("#tbl_every").addEventListener("change", (e) => {
   highlightRow($("#tbl"), timeline.day, timeline.started);
 });
 
-if (deepPreset) deepPreset.click(); else run();
+// Nothing runs until the user picks a situation or sets the main parameters
+// (a deep link with ?preset=... counts as picking that situation).
+if (deepPreset) deepPreset.click();

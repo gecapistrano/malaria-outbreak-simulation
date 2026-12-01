@@ -26,7 +26,7 @@ function others(r0) {
 export function createKpis(host) {
   host.innerHTML = CARDS.map((c) => `
     <div class="kpi ${c.id}" id="k_${c.id}">
-      <div class="lbl"></div>
+      <div class="lbl">${{ r0: "How fast it spreads", peak: "Most sick at once", immune: "Immune", inf: "Times someone got sick", deaths: "Deaths from malaria", mosq: "Mosquitoes carrying malaria", cost: "Cost of bed nets" }[c.id]}</div>
       <div class="val"><span class="num">–</span><small class="unit"></small></div>
       <div class="sub"></div>
       ${c.id === "r0" ? '<span class="badge"></span>' : ""}
@@ -114,5 +114,16 @@ export function createKpis(host) {
     put("mosq", M > 0 ? (100 * Im) / M : 0, { label: "Mosquitoes carrying malaria" + (end ? "" : " <em>· now</em>"), sub: `${fmt(Math.round(Im), 0)} of ${fmt(Math.round(M), 0)} mosquitoes`, animate });
   }
 
-  return { setData, show };
+  /** No run yet: every box empty, with a hint instead of numbers. */
+  function clear(hint) {
+    d = null;
+    waiting("r0", "How fast it spreads");
+    els.r0.sub.textContent = hint;
+    els.r0.card.classList.remove("up", "down");
+    els.r0.badge.textContent = "";
+    els.cost.card.hidden = true;
+    ["peak", "immune", "inf", "deaths", "mosq"].forEach((id) => { waiting(id, els[id].lbl.textContent.replace(/ ·.*$/, "") || ""); els[id].sub.textContent = hint; });
+  }
+
+  return { setData, show, clear };
 }

@@ -491,3 +491,29 @@ body.no-hero .sim-sheet { box-shadow: none; border-top: 0; }
   .params { padding: var(--s3); }
   .seg button { font-size: 12px; padding: 9px 2px; }
 }
+
+/* locked until a situation is chosen or the main settings are set */
+.gate { margin: var(--s2) 0 0; font: italic 14px/1.4 var(--serif); color: var(--blood); }
+.gate[hidden] { display: none; }
+.tl-play:disabled { background: transparent; color: var(--faint); border-color: var(--line-2); cursor: not-allowed; }
+.tl-range:disabled, .tl-speed:disabled { opacity: .4; cursor: not-allowed; }
+.todo { margin: calc(-1 * var(--s2)) 0 var(--s4); font: italic 14px/1.5 var(--serif); color: var(--muted); }
+.todo b { color: var(--blood); font-style: normal; }
+.todo.done { color: var(--ok); }
+.seg.unset { border-style: dashed; border-color: var(--line-2); }
+.seg.unset button { color: var(--muted); }
+.params .more summary .opt { font: italic 12px var(--serif); letter-spacing: 0; text-transform: none; color: var(--faint); margin-left: 6px; }
+.kpis.idle .kpi .num { color: var(--faint); }
+
+/* intro: a quiet guide line, never more than two lines on screen */
+.paper .lede.guide {
+  font: italic 400 15px/1.5 var(--serif); color: var(--muted);
+  max-width: 980px; min-height: 0; margin: calc(-1 * var(--s2)) auto var(--s5); text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.lede-short { display: none; }
+@media (max-width: 640px) {
+  .paper .lede.guide { font-size: 13px; }
+  .lede-long { display: none; }
+  .lede-short { display: inline; }
+}

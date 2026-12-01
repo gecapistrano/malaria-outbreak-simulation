@@ -222,6 +222,15 @@ export function createVillage(container, { onReady } = {}) {
   let data = null, counts = null, wet = 0.3;
 
   function setData(d) {
+    if (!d) { // no run yet: an empty, quiet village
+      data = null; counts = null;
+      people.count = halos.count = rings.count = 0;
+      nets.count = netWire.count = 0;
+      swarm.set(0, 0);
+      badge.innerHTML = "";
+      requestRender();
+      return;
+    }
     data = d;
     const p = d.params;
     const lit = p.net_coverage > 0 ? Math.ceil(p.net_coverage * huts.length) : 0;

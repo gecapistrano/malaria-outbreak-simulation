@@ -88,6 +88,16 @@ export function createTimeline({ range, play, out, speed, season, status }) {
     },
     /** fn() runs the first time the user plays or scrubs. */
     onStart(fn) { startFns.push(fn); },
+    /** Lock or unlock playing and scrubbing (locked until the settings are ready). */
+    setEnabled(on) {
+      if (!on) pause();
+      play.disabled = !on; range.disabled = !on; speed.disabled = !on;
+    },
+    /** Forget the current run: next data starts again at day 0 with nothing revealed. */
+    reset() {
+      pause(); data = null; started = false; day = 0;
+      range.value = 0; out.textContent = "0"; season.hidden = true; status.textContent = "";
+    },
     seek(d, { user = true } = {}) { pause(); if (user) start(); setDay(d, { force: true }); },
     get started() { return started; },
     play() { if (!playing) startPlay(); },

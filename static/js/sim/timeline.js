@@ -6,7 +6,9 @@ import { stateAt, roundParts, seasonAt, fmt } from "../common/format.js";
 import { reducedMotion } from "../common/motion.js";
 
 export function createTimeline({ range, play, out, speed, season, status }) {
-  const listeners = [];
+  const listeners = [], startFns = [];
+  let started = false;
+  const start = () => { if (!started) { started = true; startFns.forEach((fn) => fn()); } };
   let data = null, day = 0, playing = false, raf = 0, last = 0, lastStatus = 0;
 
   const emit = () => listeners.forEach((fn) => fn(day, data));
@@ -46,6 +48,7 @@ export function createTimeline({ range, play, out, speed, season, status }) {
 
   function startPlay() {
     if (!data) return;
+    start();
     if (day >= data.params.days) setDay(0, { force: true });
     playing = true;
     play.setAttribute("aria-pressed", "true");
@@ -62,11 +65,11 @@ export function createTimeline({ range, play, out, speed, season, status }) {
   const toggle = () => (playing ? pause() : startPlay());
 
   play.addEventListener("click", toggle);
-  range.addEventListener("input", () => { pause(); setDay(+range.value, { force: true }); });
+  range.addEventListener("input", () => { pause(); start(); setDay(+range.value, { force: true }); });
   range.addEventListener("keydown", (e) => {
     if (e.key === " ") { e.preventDefault(); toggle(); }
     else if (e.shiftKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-      e.preventDefault(); pause();
+      e.preventDefault(); pause(); start();
       setDay(day + (e.key === "ArrowRight" ? 30 : -30), { force: true });
     }
   });
@@ -74,15 +77,19 @@ export function createTimeline({ range, play, out, speed, season, status }) {
 
   return {
     on(fn) { listeners.push(fn); },
-    /** New simulation result: keep the current day if it still fits, otherwise show the end. */
-    setData(d, { toEnd = false } = {}) {
+    /** New simulation result: start at day 0 the first time; afterwards keep the current day. */
+    setData(d) {
       const first = !data;
       data = d;
       range.max = d.params.days;
-      if (first || toEnd || day > d.params.days) day = d.params.days;
+      if (first) day = 0;
+      else if (day > d.params.days) day = d.params.days;
       setDay(day, { force: true });
     },
-    seek(d) { pause(); setDay(d, { force: true }); },
+    /** fn() runs the first time the user plays or scrubs. */
+    onStart(fn) { startFns.push(fn); },
+    seek(d, { user = true } = {}) { pause(); if (user) start(); setDay(d, { force: true }); },
+    get started() { return started; },
     play() { if (!playing) startPlay(); },
     get day() { return day; },
     get playing() { return playing; },

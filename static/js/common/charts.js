@@ -35,6 +35,12 @@ export function createChart(host, opts = {}) {
   const uid = Math.random().toString(36).slice(2, 8);
   svg.append(defs, gAreas);
   const areas = new Map();
+  // progressive drawing: lines and fills are clipped at the current day (null = everything)
+  const clipRect = el("rect", { x: 0, y: 0, width: 0, height: 0 });
+  const clip = el("clipPath", { id: `clip-${uid}` });
+  clip.append(clipRect); defs.append(clip);
+  gAreas.setAttribute("clip-path", `url(#clip-${uid})`);
+  let revealDay = null;
   /** A diagonal hatch pattern in the series colour (printed-chart look). */
   function hatch(color) {
     const id = `hatch-${uid}-${color.replace(/[^\w]/g, "")}`;
@@ -50,6 +56,14 @@ export function createChart(host, opts = {}) {
   const hover = el("line", { stroke: COLORS.axis, "stroke-width": 1, visibility: "hidden" });
   const hit = el("rect", { fill: "transparent" });
   svg.append(gAxes, gPaths, gMarks, hover, cursor, gDots, hit);
+  gPaths.setAttribute("clip-path", `url(#clip-${uid})`);
+  svg.insertBefore(gAxes, gAreas); // axes under the curves
+  function applyReveal() {
+    if (!shown) return;
+    const xEnd = revealDay === null ? W : X(revealDay, shown) + 1;
+    clipRect.setAttribute("width", Math.max(0, xEnd));
+    clipRect.setAttribute("height", H);
+  }
   svg.setAttribute("preserveAspectRatio", "none");
 
   let styles = [];            // [{key,label,color,width,dash}]
@@ -99,6 +113,7 @@ export function createChart(host, opts = {}) {
         marks += `<circle cx="${X(d.x[i], d)}" cy="${Y(ys[i], d)}" r="4" fill="${s.color}" stroke="${COLORS.surface}" stroke-width="2"/>`;
     }
     gMarks.innerHTML = marks;
+    applyReveal();
     drawCursor();
   }
 
@@ -173,6 +188,8 @@ export function createChart(host, opts = {}) {
   }
 
   function setCursor(day) { cursorDay = day; drawCursor(); }
+  /** Draw the curves only up to `day` (null shows the whole run). */
+  function setReveal(day) { revealDay = day; applyReveal(); }
 
   // hover tooltip + click to seek
   hit.addEventListener("mousemove", (e) => {
@@ -218,5 +235,5 @@ export function createChart(host, opts = {}) {
     }, 120);
   }).observe(host);
 
-  return { update, setCursor };
+  return { update, setCursor, setReveal };
 }

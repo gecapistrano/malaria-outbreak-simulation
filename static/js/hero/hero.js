@@ -405,7 +405,9 @@ function scrollStory(legs, wing) {
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
-      trigger: "#hero", start: "top top", end: "+=170%", pin: true, scrub: 0.8, anticipatePin: 1,
+      // No pin spacer: the simulator sheet scrolls up over the pinned hero while the
+      // mosquito flies away, so there is no empty stretch of paper afterwards.
+      trigger: "#hero", start: "top top", end: "+=100%", pin: true, pinSpacing: false, scrub: 0.6,
       onUpdate: (st) => {
         wing.timeScale(1 + 7 * clamp(st.progress * 2.4));
         body.classList.toggle("on-paper", st.progress < 0.8);
@@ -414,11 +416,11 @@ function scrollStory(legs, wing) {
       onEnterBack: () => idle.loops.forEach((l) => l.resume()),
     },
   });
-  // copy leaves first
-  tl.to(".masthead", { opacity: 0, y: -24, duration: 0.16 }, 0)
-    .to(".hero-foot", { opacity: 0, y: 24, duration: 0.14 }, 0)
-    .to(".hl-title", { y: -110, opacity: 0, duration: 0.34, ease: "power1.in" }, 0.04)
-    .to(".hl-sub", { y: -70, opacity: 0, duration: 0.3, ease: "power1.in" }, 0.08);
+  // copy leaves first and fades out completely
+  tl.to(".masthead", { opacity: 0, y: -24, duration: 0.14 }, 0)
+    .to(".hero-foot", { opacity: 0, y: 24, duration: 0.12 }, 0)
+    .to(".hl-title", { y: -110, autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 0.02)
+    .to(".hl-sub", { y: -70, autoAlpha: 0, duration: 0.26, ease: "power1.in" }, 0.05);
   // lift-off: the shadow fades, legs tuck, the drop falls onto the skin
   tl.to("#mq-shadow", { opacity: 0, duration: 0.18 }, 0)
     .to("#drop-scroll", { y: 140, scaleY: 1.4, opacity: 0, svgOrigin: "776 404", duration: 0.2, ease: "power2.in" }, 0.03)
@@ -435,8 +437,6 @@ function scrollStory(legs, wing) {
     .to(["#wings", "#wing-far-wrap"], { opacity: 0.5, duration: 0.25 }, 0.12);
   // the skin slides off to the left
   tl.to("#skin", { x: -1900, rotation: -7, svgOrigin: "0 680", duration: 0.6, ease: "power2.inOut" }, 0.22);
-  // ink floods the page into the night simulator
-  tl.to(".ink", { scale: 1, duration: 0.42, ease: "power2.in" }, 0.58);
   body.classList.add("on-paper");
 }
 

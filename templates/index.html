@@ -15,15 +15,25 @@
 <span class="info-wrap"><button type="button" class="info" aria-describedby="tip-{{ id }}" aria-label="What does this mean?">i</button><span class="tip" role="tooltip" id="tip-{{ id }}">{{ text }}</span></span>
 {%- endmacro %}
 
-{% macro slider(id, label, tech, min, max, step, value, tip) -%}
+{# Segmented choice: each button maps to a real model value; "Normal" is the paper's default. #}
+{% macro seg(id, label, tech, choices, tip) -%}
+<div class="pgroup" role="group" aria-labelledby="lbl-{{ id }}">
+  <div class="ctrl-head"><span class="plabel" id="lbl-{{ id }}">{{ label }}<span class="tech"> {{ tech|safe }}</span></span>{{ info(id ~ '-s', tip) }}</div>
+  <div class="seg" data-for="{{ id }}">
+    {%- for v, l in choices %}<button type="button" data-value="{{ v }}" aria-pressed="false">{{ l }}</button>{% endfor -%}
+  </div>
+</div>
+{%- endmacro %}
+
+{# Exact slider for the "Fine-tune" panel (also the single source of truth for each value). #}
+{% macro slider(id, label, tech, min, max, step, value) -%}
 <div class="ctrl" data-default="{{ value }}">
   <div class="ctrl-head">
     <label for="{{ id }}">{{ label }}<span class="tech"> {{ tech|safe }}</span></label>
-    {{ info(id, tip) }}
     <output id="o_{{ id }}" for="{{ id }}"></output>
   </div>
   <div class="track">
-    <input type="range" id="{{ id }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}" aria-describedby="tip-{{ id }}">
+    <input type="range" id="{{ id }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}">
     <span class="tick" aria-hidden="true"><span>default</span></span>
   </div>
   <button type="button" class="reset-one" data-reset="{{ id }}" aria-label="Reset {{ label }} to default" title="Reset to default">↺</button>
@@ -38,8 +48,6 @@
 {%- elif name == 'season' -%}<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.8 3.8l1 1M11.2 11.2l1 1"/><path d="M11 20h8a3 3 0 0 0 0-6 4.5 4.5 0 0 0-8.6 1.4A2.4 2.4 0 0 0 11 20z"/>
 {%- elif name == 'net' -%}<path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M4 14h16M4 17.5h16M8 5.2V20M12 3v17M16 5.2V20"/>
 {%- elif name == 'all' -%}<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/>
-{%- elif name == 'person' -%}<circle cx="12" cy="6.5" r="3.2"/><path d="M5.5 21v-4.5a6.5 6.5 0 0 1 13 0V21z"/>
-{%- elif name == 'mosquito' -%}<ellipse cx="9" cy="13" rx="3" ry="2"/><path d="M11.5 13.5l9 1.5M6.2 12.3L2 10M8 11c-1-3-3.5-5-6-5M10 11c1.5-3.5 5-5 8-4M7.5 15l-2.5 5M10 15l0 5M12 14.5l3 5"/>
 {%- endif -%}
 </svg>
 {%- endmacro %}
@@ -54,46 +62,83 @@
 {% block content %}
 {% include "_hero.html" %}
 
-<!-- ================= THE SIMULATOR ================= -->
-<section id="sim" class="sim wrap" aria-labelledby="sim-title">
+<!-- ================= THE SIMULATOR (slides up over the hero) ================= -->
+<div class="sim-sheet" id="sim">
+<section class="sim wrap" aria-labelledby="sim-title">
   <header class="press-head">
-    <span class="kicker">Section B</span>
+    <span class="kicker">One village</span>
     <h2 id="sim-title">The Simulator</h2>
-    <span class="kicker right">500 people · 1,000 mosquitoes · one village</span>
+    <span class="kicker right">500 people · 1,000 mosquitoes</span>
   </header>
-  <p class="lede" id="summary" aria-live="polite">Press play to watch malaria move through the village.</p>
+  <p class="lede">What happens when malaria reaches a village? Choose a situation or change the settings, press play, and watch how one sick person can grow into an outbreak, and what can stop it.</p>
 
-  <div class="scenarios" role="group" aria-label="Ready-made situations">
-    <span class="scen-label">Try a situation</span>
-    {{ scen("base200", "short", "Normal village · 200 days", "One sick person arrives in a village of 500. Nothing else changes. Watch the first 200 days.", True) }}
-    {{ scen("base1500", "long", "Normal village · 4 years", "The same village watched for 1,500 days (about 4 years), long enough to see the outbreak rise and then fade as people become immune.") }}
-    {{ scen("relapse", "relapse", "Sickness comes back", "Some people who get better still carry the parasite and fall sick again about 2 months later. Watched for 4 years.") }}
-    {{ scen("season", "season", "Rainy & dry seasons", "Mosquito numbers rise and fall during the year, so the outbreak comes in waves. Watched for 4 years.") }}
-    {{ scen("nets", "net", "Bed nets for 6 in 10", "Six in ten people sleep under insecticide-treated nets, so mosquitoes can bite them less often. Watched for 4 years.") }}
-    {{ scen("all", "all", "Everything together", "Seasons, sickness coming back and bed nets for 6 in 10 people, all at once. Watched for 4 years.") }}
-    <button type="button" class="reset-all" id="reset">↺ Reset all</button>
+  <!-- ROW 1: village (2/3) + situations (1/3) -->
+  <div class="row row-1">
+    <figure class="photo" id="timeline">
+      <div class="photo-frame">
+        <div class="stage" id="stage" hidden></div>
+      </div>
+      <div class="tl-bar">
+        <button type="button" class="tl-play" id="tl_play" aria-label="Play" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" d="M7 5v14l12-7z" fill="currentColor"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+        <label class="sr-only" for="tl_day">Day of the simulation</label>
+        <input type="range" id="tl_day" min="0" max="200" step="1" value="0" class="tl-range">
+        <span class="tl-day"><span class="tl-word">Day</span> <output id="tl_out">0</output></span>
+        <label class="sr-only" for="tl_speed">Playback speed</label>
+        <select id="tl_speed" class="tl-speed">
+          <option value="20" selected>1×</option>
+          <option value="80">4×</option>
+          <option value="320">16×</option>
+        </select>
+        <span class="tl-season" id="tl_season" hidden></span>
+      </div>
+      <figcaption><span id="photo_caption"><b>Fig. 2.</b> The village at dusk. Press play to start.</span></figcaption>
+      <p class="sr-only" id="tl_status" aria-live="polite"></p>
+    </figure>
+
+    <div class="situations" role="group" aria-labelledby="sit-title">
+      <div class="press-sub"><span id="sit-title">Try a situation</span><span class="rule"></span></div>
+      <div class="scen-grid">
+        {{ scen("base200", "short", "Normal village · 200 days", "One sick person arrives in a village of 500. Nothing else changes. Watch the first 200 days.", True) }}
+        {{ scen("base1500", "long", "Normal village · 4 years", "The same village watched for 1,500 days (about 4 years), long enough to see the outbreak rise and then fade as people become immune.") }}
+        {{ scen("relapse", "relapse", "Sickness comes back", "Some people who get better still carry the parasite and fall sick again about 2 months later. Watched for 4 years.") }}
+        {{ scen("season", "season", "Rainy & dry seasons", "Mosquito numbers rise and fall during the year, so the outbreak comes in waves. Watched for 4 years.") }}
+        {{ scen("nets", "net", "Bed nets for 6 in 10", "Six in ten people sleep under insecticide-treated nets, so mosquitoes can bite them less often. Watched for 4 years.") }}
+        {{ scen("all", "all", "Everything together", "Seasons, sickness coming back and bed nets for 6 in 10 people, all at once. Watched for 4 years.") }}
+      </div>
+      <p class="note">Hover or tap a situation to see what it means. Then press play.</p>
+    </div>
   </div>
 
-  <div class="sim-grid">
-    <!-- ---------- the form ---------- -->
-    <aside class="form-card" id="controls" aria-label="Settings">
-      <div class="form-head">
-        <h3>Adjust the village</h3>
+  <!-- ROW 2: parameters (full width) -->
+  <section class="params" id="controls" aria-labelledby="params-title">
+    <div class="params-head">
+      <h3 id="params-title">Adjust the parameters</h3>
+      <div class="params-tools">
         <label class="mini-switch"><input type="checkbox" id="tech_toggle"><span class="track-sw" aria-hidden="true"></span>Show technical terms</label>
+        <button type="button" class="reset-all" id="reset">↺ Reset all</button>
       </div>
-      {{ slider("days", "How many days to watch", "", 50, 3000, 50, 200, "How long the simulation runs. 200 days shows how the outbreak starts; 1,500 days (about 4 years) shows how it ends.") }}
-      {{ slider("beta", "How often mosquitoes bite", "(bite rate β)", 0, 0.6, 0.01, 0.24, "How often mosquitoes bite people and pass on malaria. More biting: the outbreak starts sooner and grows bigger. Much less biting: it dies out on its own.") }}
-      {{ slider("iota", "How fast people become immune", "(immunity rate ι)", 0, 0.1, 0.001, 0.01, "How quickly sick people build lasting protection. Faster: the outbreak ends sooner and fewer people get sick overall. Slower: malaria stays longer.") }}
-      {{ slider("nets", "People sleeping under bed nets", "(net coverage)", 0, 1, 0.05, 0, "The share of people who sleep under a net. More nets means fewer bites, so fewer people get sick. In this model even nets for everyone slow malaria down but do not stop it completely.") }}
-      <div class="ctrl ctrl-select">
-        <div class="ctrl-head"><label for="net_type">Type of net</label>
-          {{ info("net_type", "Treated nets (with insecticide) block about half of the bites and cost $3.50. Plain nets block about 1 in 5 bites and cost $2.50. One net covers 2 people.") }}</div>
-        <select id="net_type">
-          <option value="treated">Treated with insecticide ($3.50)</option>
-          <option value="untreated">Plain net ($2.50)</option>
-        </select>
+    </div>
+    <div class="params-grid">
+      {{ seg("days", "Days to watch", "", [(100, "100"), (200, "200"), (500, "500"), (1500, "1,500")], "How long the simulation runs. 200 days shows how the outbreak starts; 1,500 days (about 4 years) shows how it ends.") }}
+      {{ seg("beta", "How often mosquitoes bite", "(bite rate β)", [(0.12, "Rarely"), (0.24, "Normal"), (0.36, "Often"), (0.48, "Very often")], "How often mosquitoes bite people and pass on malaria. More biting: the outbreak starts sooner and grows bigger. Much less biting: it dies out on its own.") }}
+      {{ seg("iota", "How fast people become immune", "(immunity rate ι)", [(0.005, "Slow"), (0.01, "Normal"), (0.02, "Fast")], "How quickly sick people build lasting protection. Faster: the outbreak ends sooner and fewer people get sick overall. Slower: malaria stays longer.") }}
+      {{ seg("nets", "Homes with bed nets", "(net coverage)", [(0, "None"), (0.2, "20%"), (0.4, "40%"), (0.6, "60%"), (0.8, "80%"), (1, "All")], "The share of people who sleep under a net. More nets means fewer bites, so fewer people get sick. In this model even nets for everyone slow malaria down but do not stop it completely.") }}
+      <div class="pgroup" role="group" aria-labelledby="lbl-nettype">
+        <div class="ctrl-head"><span class="plabel" id="lbl-nettype">Type of net</span>{{ info("net_type-s", "Treated nets (with insecticide) block about half of the bites. Plain nets block about 1 in 5 bites. One net covers 2 people.") }}</div>
+        <div class="net-cards" data-for="net_type">
+          <button type="button" class="net-card" data-value="untreated" aria-pressed="false">
+            <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 34V18a18 14 0 0 1 36 0v16"/><path d="M6 24h36M6 29h36M15 7v27M24 4v30M33 7v27"/></svg>
+            <span><b>Plain net</b><small>$2.50 · blocks ~1 in 5 bites</small></span>
+          </button>
+          <button type="button" class="net-card" data-value="treated" aria-pressed="false">
+            <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 34V18a18 14 0 0 1 36 0v16"/><path d="M6 24h36M6 29h36M15 7v27M24 4v30M33 7v27"/><circle cx="40" cy="8" r="5" class="drop"/></svg>
+            <span><b>Treated net</b><small>$3.50 · blocks ~half of bites</small></span>
+          </button>
+        </div>
       </div>
-      <div class="switches">
+      <div class="pgroup toggles">
         <div class="switch-row">
           <label class="switch"><input type="checkbox" id="relapse"><span class="track-sw" aria-hidden="true"></span>Sickness can come back<span class="tech"> (relapse)</span></label>
           {{ info("relapse", "Some people who get better still carry the parasite and fall sick again about 2 months later.") }}
@@ -103,80 +148,80 @@
           {{ info("seasonal", "Mosquito numbers go up and down during the year, like in rainy and dry seasons.") }}
         </div>
       </div>
-      <details class="advanced">
-        <summary>More settings</summary>
-        {{ slider("sickdays", "How many days people stay sick", "(1/γ)", 1, 30, 1, 1, "Our model's standard is about 1 day. Longer sickness means each sick person can pass malaria to mosquitoes for longer, so the outbreak spreads faster.") }}
-        {{ slider("mb", "New mosquitoes born each day", "(birth rate m<sub>b</sub>)", 0.002, 0.05, 0.001, 0.01, "How fast new mosquitoes are born. Newborn mosquitoes do not carry malaria, so more births mean a smaller share of mosquitoes carry it.") }}
-        {{ slider("md", "Mosquitoes dying each day", "(death rate m<sub>d</sub>)", 0.002, 0.05, 0.001, 0.011, "How fast mosquitoes die. Surprisingly, in this model it hardly changes how many people get sick, because mosquitoes with and without malaria die at the same rate.") }}
-      </details>
-    </aside>
+    </div>
 
-    <!-- ---------- the outputs ---------- -->
-    <div class="outputs">
+    <details class="more">
+      <summary>More settings</summary>
+      <div class="params-grid">
+        {{ seg("sickdays", "How many days people stay sick", "(1/γ)", [(1, "1 day"), (3, "3"), (7, "7"), (14, "14"), (28, "28")], "Our model's standard is about 1 day. Longer sickness means each sick person can pass malaria to mosquitoes for longer, so the outbreak spreads faster.") }}
+        {{ seg("mb", "New mosquitoes born each day", "(birth rate m<sub>b</sub>)", [(0.005, "Fewer"), (0.01, "Normal"), (0.02, "More")], "How fast new mosquitoes are born. Newborn mosquitoes do not carry malaria, so more births mean a smaller share of mosquitoes carry it.") }}
+        {{ seg("md", "Mosquitoes dying each day", "(death rate m<sub>d</sub>)", [(0.005, "Fewer"), (0.011, "Normal"), (0.03, "More")], "How fast mosquitoes die. Surprisingly, in this model it hardly changes how many people get sick, because mosquitoes with and without malaria die at the same rate.") }}
+      </div>
+    </details>
+
+    <details class="more finetune">
+      <summary>Fine-tune (exact values)</summary>
+      <div class="params-grid fine-grid">
+        {{ slider("days", "Days to watch", "", 50, 3000, 50, 200) }}
+        {{ slider("beta", "How often mosquitoes bite", "(β)", 0, 0.6, 0.01, 0.24) }}
+        {{ slider("iota", "How fast people become immune", "(ι)", 0, 0.1, 0.001, 0.01) }}
+        {{ slider("nets", "Homes with bed nets", "", 0, 1, 0.05, 0) }}
+        {{ slider("sickdays", "Days people stay sick", "(1/γ)", 1, 30, 1, 1) }}
+        {{ slider("mb", "Mosquito births", "(m<sub>b</sub>)", 0.002, 0.05, 0.001, 0.01) }}
+        {{ slider("md", "Mosquito deaths", "(m<sub>d</sub>)", 0.002, 0.05, 0.001, 0.011) }}
+        <div class="ctrl ctrl-select">
+          <div class="ctrl-head"><label for="net_type">Type of net</label></div>
+          <select id="net_type">
+            <option value="treated">Treated with insecticide ($3.50)</option>
+            <option value="untreated">Plain net ($2.50)</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ROW 3: figures (left) + graphs (right) -->
+  <div class="row row-3">
+    <div class="figures">
       <div class="press-sub"><span>Today's figures</span><span class="rule"></span></div>
       <div class="kpis" id="kpis" aria-live="polite"></div>
-
-      <figure class="photo" id="timeline">
-        <div class="photo-frame">
-          <div class="stage" id="stage" hidden></div>
-        </div>
-        <div class="tl-bar">
-          <button type="button" class="tl-play" id="tl_play" aria-label="Play" aria-pressed="false">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" d="M7 5v14l12-7z" fill="currentColor"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
-          </button>
-          <label class="sr-only" for="tl_day">Day of the simulation</label>
-          <input type="range" id="tl_day" min="0" max="200" step="1" value="200" class="tl-range">
-          <span class="tl-day"><span class="tl-word">Day</span> <output id="tl_out">200</output></span>
-          <label class="sr-only" for="tl_speed">Playback speed</label>
-          <select id="tl_speed" class="tl-speed">
-            <option value="20">1×</option>
-            <option value="80" selected>4×</option>
-            <option value="320">16×</option>
-          </select>
-          <span class="tl-season" id="tl_season" hidden></span>
-        </div>
-        <figcaption>
-          <span id="photo_caption"><b>Fig. 2.</b> The village, day 200.</span>
-          <label class="mini-switch"><input type="checkbox" id="print_filter"><span class="track-sw" aria-hidden="true"></span>Print filter</label>
-        </figcaption>
-        <p class="sr-only" id="tl_status" aria-live="polite"></p>
-      </figure>
-
-      <div class="charts">
-        <figure class="chart-fig chart" id="c_humans">
-          <div class="chart-head"><h3>People in the village</h3><div class="legend"></div></div>
-          <svg role="img" aria-label="Chart: healthy, sick and immune people over time"></svg><div class="tip" aria-hidden="true"></div>
-          <figcaption><b>Fig. 3.</b> Each line is a group of villagers, day by day. Click the chart to jump to a day.</figcaption>
-        </figure>
-        <figure class="chart-fig chart" id="c_mosq">
-          <div class="chart-head"><h3>Mosquitoes</h3><div class="legend"></div></div>
-          <svg role="img" aria-label="Chart: mosquitoes with and without malaria over time"></svg><div class="tip" aria-hidden="true"></div>
-          <figcaption><b>Fig. 4.</b> Mosquitoes with and without malaria.</figcaption>
-        </figure>
-      </div>
       <p class="note" id="limit_note"></p>
-
-      <section class="ledger" aria-labelledby="ledger-title">
-        <div class="ledger-head">
-          <h3 id="ledger-title">Day-by-day record</h3>
-          <div class="ledger-actions">
-            <label for="tbl_every">Show every</label>
-            <select id="tbl_every">
-              <option value="auto" selected>auto</option>
-              <option value="10">10 days</option>
-              <option value="25">25 days</option>
-              <option value="50">50 days</option>
-              <option value="100">100 days</option>
-            </select>
-            <button type="button" class="btn-ink" id="csv">↓ Download CSV</button>
-          </div>
-        </div>
-        <div class="ledger-scroll"><table id="tbl"></table></div>
-        <p class="note">Numbers are rounded to whole people and mosquitoes. The CSV download keeps the exact values.</p>
-      </section>
+    </div>
+    <div class="graphs">
+      <figure class="chart-fig chart" id="c_humans">
+        <div class="chart-head"><h3>People in the village</h3><div class="legend"></div></div>
+        <svg role="img" aria-label="Chart: healthy, sick and immune people over time"></svg><div class="tip" aria-hidden="true"></div>
+        <figcaption><b>Fig. 3.</b> Drawn day by day as the simulation plays. Click to jump to a day.</figcaption>
+      </figure>
+      <figure class="chart-fig chart" id="c_mosq">
+        <div class="chart-head"><h3>Mosquitoes</h3><div class="legend"></div></div>
+        <svg role="img" aria-label="Chart: mosquitoes with and without malaria over time"></svg><div class="tip" aria-hidden="true"></div>
+        <figcaption><b>Fig. 4.</b> Mosquitoes with and without malaria.</figcaption>
+      </figure>
     </div>
   </div>
+
+  <!-- ROW 4: the ledger -->
+  <section class="ledger" aria-labelledby="ledger-title">
+    <div class="ledger-head">
+      <h3 id="ledger-title">Day-by-day record</h3>
+      <div class="ledger-actions">
+        <label for="tbl_every">Show every</label>
+        <select id="tbl_every">
+          <option value="auto" selected>auto</option>
+          <option value="10">10 days</option>
+          <option value="25">25 days</option>
+          <option value="50">50 days</option>
+          <option value="100">100 days</option>
+        </select>
+        <button type="button" class="btn-stamp" id="csv">↓ Download CSV</button>
+      </div>
+    </div>
+    <div class="ledger-scroll"><table id="tbl"></table></div>
+    <p class="note">Rows appear as the days pass. Numbers are rounded to whole people and mosquitoes; the CSV download has the exact values for the whole run.</p>
+  </section>
 </section>
+</div>
 {% endblock %}
 
 {% block scripts %}

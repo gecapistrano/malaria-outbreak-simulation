@@ -1,14 +1,14 @@
-// Simulator page: controls -> /api/simulate -> stat boxes, summary sentence, village,
-// morphing charts and the day-by-day record. All numbers come from malaria_model.py.
+// Simulator page: settings -> /api/simulate -> village, stat boxes, charts and record.
+// Results are revealed progressively: nothing before the first play, then everything up to the
+// current day of the timeline (playing or scrubbed). All numbers come from malaria_model.py.
 
 import { simulate, rememberParams } from "../common/api.js";
 import { createChart } from "../common/charts.js";
 import { fmt } from "../common/format.js";
 import { bindControls, readParams } from "./controls.js";
-import { renderKpis } from "./kpis.js";
+import { createKpis } from "./kpis.js";
 import { renderTable, highlightRow, downloadCsv } from "./table.js";
 import { createTimeline } from "./timeline.js";
-import { summarySentence } from "./summary.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -17,25 +17,34 @@ const timeline = createTimeline({
   speed: $("#tl_speed"), season: $("#tl_season"), status: $("#tl_status"),
 });
 const seek = (day) => timeline.seek(day);
-const humans = createChart($("#c_humans"), { onSeek: seek, digits: 0 });
-const mosq = createChart($("#c_mosq"), { onSeek: seek, digits: 0 });
+const humans = createChart($("#c_humans"), { onSeek: seek, digits: 0, height: 230 });
+const mosq = createChart($("#c_mosq"), { onSeek: seek, digits: 0, height: 230 });
+const kpis = createKpis($("#kpis"));
 
 let village = null, last = null, lastWhole = -1;
-timeline.on((day) => {
-  humans.setCursor(day);
-  mosq.setCursor(day);
-  highlightRow($("#tbl"), day);
-  if (village) village.setDay(day);
-  // plain-language sentence and photo caption change once per whole day
-  const whole = Math.round(day);
-  if (last && whole !== lastWhole) {
-    lastWhole = whole;
-    $("#summary").innerHTML = summarySentence(last, day);
-    $("#photo_caption").innerHTML = `<b>Fig. 2.</b> The village at dusk, day ${whole.toLocaleString()}.`;
-  }
-});
 
-let running = false, queued = false, timer = 0, prevDays = null, first = true;
+/** Everything that follows the clock. */
+function follow(day, { animate = false } = {}) {
+  const started = timeline.started;
+  humans.setReveal(started ? day : 0);
+  mosq.setReveal(started ? day : 0);
+  humans.setCursor(started ? day : null);
+  mosq.setCursor(started ? day : null);
+  highlightRow($("#tbl"), day, started);
+  kpis.show(day, { started, animate: animate || !timeline.playing });
+  if (village) village.setDay(day);
+  const whole = Math.round(day);
+  if (whole !== lastWhole) {
+    lastWhole = whole;
+    $("#photo_caption").innerHTML = started
+      ? `<b>Fig. 2.</b> The village at dusk, day ${whole.toLocaleString()}.`
+      : "<b>Fig. 2.</b> The village at dusk. Press play to start.";
+  }
+}
+timeline.on((day) => follow(day));
+timeline.onStart(() => { lastWhole = -1; });
+
+let running = false, queued = false, timer = 0;
 
 // The 3D village is optional: if WebGL or the module fails, the charts still work.
 import("../three/village.js")
@@ -51,30 +60,16 @@ import("../three/village.js")
 function render(d) {
   if (village) village.setData(d);
   const se = d.series;
-  renderKpis($("#kpis"), d);
+  kpis.setData(d);
   const hs = [{ key: "H", values: se.H }, { key: "S", values: se.S }, { key: "I", values: se.I }];
   if (d.params.relapse) hs.push({ key: "R", values: se.R });
   humans.update(se.t, hs);
   mosq.update(se.t, [{ key: "Hm", values: se.Hm }, { key: "Im", values: se.Im }]);
   renderTable($("#tbl"), d, $("#tbl_every").value);
   lastWhole = -1;
-  // a new run length jumps the clock to the end; other edits keep the current day
-  timeline.setData(d, { toEnd: prevDays !== null && prevDays !== d.params.days });
-  prevDays = d.params.days;
-  // first visit: watch the outbreak unfold from day 0 (not with reduced motion),
-  // unless a deep link asked for a specific day (/?preset=all&day=500)
-  if (first) {
-    first = false;
-    if (deepDay !== null) timeline.seek(deepDay);
-    else if (timeline.canAutoplay()) {
-      // start the outbreak when the village first scrolls into view, not behind the hero
-      timeline.seek(0);
-      const io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { io.disconnect(); timeline.play(); }
-      }, { threshold: 0.35 });
-      io.observe($("#timeline"));
-    }
-  }
+  timeline.setData(d); // emits the current day -> follow()
+  follow(timeline.day, { animate: true });
+  if (deepDay !== null && !deepDone) { deepDone = true; timeline.seek(deepDay); }
   $("#limit_note").innerHTML = d.limited_steps > 0
     ? `With the standard settings each sickness lasts about one day.<span class="tech"> (Outflow limited on ${fmt(d.limited_steps, 0)} of ${fmt(d.params.days, 0)} steps because γ + ι + δ + d &gt; 1.)</span> Change it under “More settings”.`
     : "";
@@ -108,14 +103,14 @@ bindControls({
 // Deep links for the presentation: /?preset=nets&day=591 opens that scenario at that day.
 const qs = new URLSearchParams(location.search);
 const deepDay = qs.has("day") && Number.isFinite(+qs.get("day")) ? +qs.get("day") : null;
+let deepDone = false;
 const deepPreset = document.querySelector(`[data-preset="${CSS.escape(qs.get("preset") || "")}"]`);
 
 $("#csv").addEventListener("click", () => last && downloadCsv(last));
 $("#tbl_every").addEventListener("change", (e) => {
   if (!last) return;
   renderTable($("#tbl"), last, e.target.value);
-  highlightRow($("#tbl"), timeline.day);
+  highlightRow($("#tbl"), timeline.day, timeline.started);
 });
-$("#print_filter").addEventListener("change", (e) => $("#stage").classList.toggle("print", e.target.checked));
 
 if (deepPreset) deepPreset.click(); else run();

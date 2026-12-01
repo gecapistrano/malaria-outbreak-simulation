@@ -59,11 +59,24 @@ export function renderTable(tbl, d, every = "auto") {
   tbl.innerHTML = head + "<tbody>" + body + "</tbody>";
 }
 
-export function highlightRow(tbl, day) {
+/** Show only the rows up to `day` (none before the first play) and mark the latest one. */
+export function highlightRow(tbl, day, started = true) {
   if (!days.length) return;
-  let best = 0;
-  days.forEach((r, i) => { if (Math.abs(r - day) < Math.abs(days[best] - day)) best = i; });
-  tbl.querySelectorAll("tbody tr").forEach((tr, i) => tr.classList.toggle("now", i === best));
+  const rows = tbl.querySelectorAll("tbody tr[data-day]");
+  let latest = -1;
+  rows.forEach((tr, i) => {
+    const future = !started || days[i] > day + 1e-6;
+    tr.classList.toggle("future", future);
+    if (!future) latest = i;
+  });
+  rows.forEach((tr, i) => tr.classList.toggle("now", i === latest));
+  let wait = tbl.querySelector("tr.waiting");
+  if (latest < 0 && !wait) {
+    wait = document.createElement("tr");
+    wait.className = "waiting";
+    wait.innerHTML = `<td colspan="99">Press play: the record fills in day by day.</td>`;
+    tbl.querySelector("tbody").prepend(wait);
+  } else if (latest >= 0 && wait) wait.remove();
 }
 
 export function downloadCsv(d) {

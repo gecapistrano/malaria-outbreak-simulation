@@ -66,6 +66,7 @@ export function syncLabels() {
   set("sickdays", $("#sickdays").value === "1" ? "1 day" : $("#sickdays").value + " days");
   set("mb", relative("mb"));
   set("md", relative("md"));
+  syncChoices();
   // technical values next to the plain ones
   document.querySelectorAll(".ctrl[data-default]").forEach((c) => {
     const input = c.querySelector("input[type=range]");
@@ -74,6 +75,23 @@ export function syncLabels() {
     const o = c.querySelector("output");
     if (document.body.classList.contains("show-tech") && ["beta", "iota", "mb", "md"].includes(input.id)) o.textContent += ` · ${(+input.value).toFixed(3)}`;
   });
+}
+
+/** Highlight the segmented choice (or net card) that matches each exact value. */
+function syncChoices() {
+  document.querySelectorAll(".seg[data-for]").forEach((seg) => {
+    const v = +document.getElementById(seg.dataset.for).value;
+    let any = false;
+    seg.querySelectorAll("button").forEach((b) => {
+      const on = Math.abs(+b.dataset.value - v) < 1e-9;
+      any = any || on;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.title = document.body.classList.contains("show-tech") ? `value ${b.dataset.value}` : "";
+    });
+    seg.classList.toggle("custom", !any); // a fine-tuned value between the choices
+  });
+  const nt = $("#net_type").value;
+  document.querySelectorAll(".net-card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === nt ? "true" : "false"));
 }
 
 function placeTicks() {
@@ -101,6 +119,21 @@ export function bindControls({ onEdit, onApply }) {
     const h = () => { markPreset(null); syncLabels(); onEdit(); };
     el.addEventListener("input", h);
     el.addEventListener("change", h);
+  });
+  // segmented choices and net cards write into the exact inputs (one source of truth)
+  document.querySelectorAll(".seg[data-for] button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const input = document.getElementById(b.parentElement.dataset.for);
+      input.value = b.dataset.value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+  document.querySelectorAll(".net-card").forEach((b) => {
+    b.addEventListener("click", () => {
+      const sel = $("#net_type");
+      sel.value = b.dataset.value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
   document.querySelectorAll(".reset-one").forEach((b) => {
     b.addEventListener("click", () => {

@@ -1,0 +1,72 @@
+﻿[
+    {
+        "file":  "animated_woman.glb",
+        "page":  "https://poly.pizza/m/nIItLV9nxS",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=4 skins=4 anims=24: CharacterArmature|Death, CharacterArmature|Gun_Shoot, CharacterArmature|HitRecieve, CharacterArmature|HitRecieve_2, CharacterArmature|Idle, CharacterArmature|Idle_Gun, CharacterArmature|Idle_Gun_Pointing, CharacterArmature|Idle_Gun_Shoot, CharacterArmature|Idle_Neutral, CharacterArmature|Idle_Sword, CharacterArmature|Interact, CharacterArmature|Kick_Left, CharacterArmature|Kick_Right, CharacterArmature|Punch_Left, CharacterArmature|Punch_Right, CharacterArmature|Roll, CharacterArmature|Run, CharacterArmature|Run_Back, CharacterArmature|Run_Left, CharacterArmature|Run_Right, CharacterArmature|Run_Shoot, CharacterArmature|Sword_Slash, CharacterArmature|Walk, CharacterArmature|Wave"
+    },
+    {
+        "file":  "animated_woman_2.glb",
+        "page":  "https://poly.pizza/m/qJ2gsTUBHL",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=4 skins=4 anims=24: CharacterArmature|Death, CharacterArmature|Gun_Shoot, CharacterArmature|HitRecieve, CharacterArmature|HitRecieve_2, CharacterArmature|Idle, CharacterArmature|Idle_Gun, CharacterArmature|Idle_Gun_Pointing, CharacterArmature|Idle_Gun_Shoot, CharacterArmature|Idle_Neutral, CharacterArmature|Idle_Sword, CharacterArmature|Interact, CharacterArmature|Kick_Left, CharacterArmature|Kick_Right, CharacterArmature|Punch_Left, CharacterArmature|Punch_Right, CharacterArmature|Roll, CharacterArmature|Run, CharacterArmature|Run_Back, CharacterArmature|Run_Left, CharacterArmature|Run_Right, CharacterArmature|Run_Shoot, CharacterArmature|Sword_Slash, CharacterArmature|Walk, CharacterArmature|Wave"
+    },
+    {
+        "file":  "animated_woman_3.glb",
+        "page":  "https://poly.pizza/m/9kF7eTDbhO",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=10: Armature|Death, Armature|Idle, Armature|Jump, Armature|Jump2, Armature|PickUp, Armature|Punch, Armature|Running, Armature|SitIdle, Armature|Sitting, Armature|Walking"
+    },
+    {
+        "file":  "animated_human.glb",
+        "page":  "https://poly.pizza/m/c3Ibh9I3udk",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=8: Human Armature|ArmatureAction.002, Human Armature|Death, Human Armature|Idle, Human Armature|Jump, Human Armature|Punch, Human Armature|Run, Human Armature|Walk, Human Armature|Working"
+    },
+    {
+        "file":  "character_animated.glb",
+        "page":  "https://poly.pizza/m/DgOCW9ZCRJ",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=3 skins=2 anims=24: Attacking_Idle, Dagger_Attack, Dagger_Attack2, Death, PickUp, Punch, RecieveHit, RecieveHit_Attacking, Roll, Run, Walk, Idle, CharacterArmature|Attacking_Idle, CharacterArmature|Dagger_Attack, CharacterArmature|Dagger_Attack2, CharacterArmature|Death, CharacterArmature|Idle, CharacterArmature|PickUp, CharacterArmature|Punch, CharacterArmature|RecieveHit, CharacterArmature|RecieveHit_Attacking, CharacterArmature|Roll, CharacterArmature|Run, CharacterArmature|Walk"
+    },
+    {
+        "file":  "man.glb",
+        "page":  "https://poly.pizza/m/HMnuH5geEG",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=11: HumanArmature|Man_Clapping, HumanArmature|Man_Death, HumanArmature|Man_Idle, HumanArmature|Man_Jump, HumanArmature|Man_Punch, HumanArmature|Man_Run, HumanArmature|Man_RunningJump, HumanArmature|Man_Sitting, HumanArmature|Man_Standing, HumanArmature|Man_SwordSlash, HumanArmature|Man_Walk"
+    },
+    {
+        "file":  "woman.glb",
+        "page":  "https://poly.pizza/m/AQsd9ngvKU",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=11: HumanArmature|Female_Clapping, HumanArmature|Female_Death, HumanArmature|Female_Idle, HumanArmature|Female_Jump, HumanArmature|Female_Punch, HumanArmature|Female_Run, HumanArmature|Female_RunningJump, HumanArmature|Female_Sitting, HumanArmature|Female_Standing, HumanArmature|Female_SwordSlash, HumanArmature|Female_Walk"
+    },
+    {
+        "file":  "woman_casual.glb",
+        "page":  "https://poly.pizza/m/jpKRgGDxhk",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=11: HumanArmature|Female_Clapping, HumanArmature|Female_Death, HumanArmature|Female_Idle, HumanArmature|Female_Jump, HumanArmature|Female_Punch, HumanArmature|Female_Run, HumanArmature|Female_RunningJump, HumanArmature|Female_Sitting, HumanArmature|Female_Standing, HumanArmature|Female_SwordSlash, HumanArmature|Female_Walk"
+    },
+    {
+        "file":  "farmer.glb",
+        "page":  "https://poly.pizza/m/7pn3R6hPvE",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=4 skins=4 anims=24: CharacterArmature|Death, CharacterArmature|Gun_Shoot, CharacterArmature|HitRecieve, CharacterArmature|HitRecieve_2, CharacterArmature|Idle, CharacterArmature|Idle_Gun, CharacterArmature|Idle_Gun_Pointing, CharacterArmature|Idle_Gun_Shoot, CharacterArmature|Idle_Neutral, CharacterArmature|Idle_Sword, CharacterArmature|Interact, CharacterArmature|Kick_Left, CharacterArmature|Kick_Right, CharacterArmature|Punch_Left, CharacterArmature|Punch_Right, CharacterArmature|Roll, CharacterArmature|Run, CharacterArmature|Run_Back, CharacterArmature|Run_Left, CharacterArmature|Run_Right, CharacterArmature|Run_Shoot, CharacterArmature|Sword_Slash, CharacterArmature|Walk, CharacterArmature|Wave"
+    },
+    {
+        "file":  "woman_in_dress.glb",
+        "page":  "https://poly.pizza/m/zMyPlQXBzq",
+        "author":  "Quaternius",
+        "license":  "CC0 1.0 (Public Domain)",
+        "info":  "meshes=1 skins=1 anims=11: HumanArmature|Female_Clapping, HumanArmature|Female_Death, HumanArmature|Female_Idle, HumanArmature|Female_Jump, HumanArmature|Female_Punch, HumanArmature|Female_Run, HumanArmature|Female_RunningJump, HumanArmature|Female_Sitting, HumanArmature|Female_Standing, HumanArmature|Female_SwordSlash, HumanArmature|Female_Walk"
+    }
+]

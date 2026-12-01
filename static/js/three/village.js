@@ -216,7 +216,7 @@ export function createVillage(container, { onReady } = {}) {
     swarm.uniforms.uSize.value = Math.max(1, h / 420);
     requestRender();
   }
-  new ResizeObserver(resize).observe(container);
+  const ro = new ResizeObserver(resize); ro.observe(container);
 
   // ---------- state from the simulation ----------
   let data = null, counts = null, wet = 0.3;
@@ -314,11 +314,13 @@ export function createVillage(container, { onReady } = {}) {
 
   // ---------- render loop (paused off screen / hidden tab; adaptive pixel ratio) ----------
   let visible = true, dirty = true, frames = 0, slow = 0, prev = performance.now();
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestRender(); }).observe(container);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestRender(); }); io.observe(container);
   function requestRender() { dirty = true; }
 
+  let raf = 0, disposed = false;
   function loop(now) {
-    requestAnimationFrame(loop);
+    if (disposed) return;
+    raf = requestAnimationFrame(loop);
     const dt = now - prev; prev = now;
     if (!visible || document.hidden) return;
     const animate = !reducedMotion();
@@ -348,5 +350,11 @@ export function createVillage(container, { onReady } = {}) {
   requestAnimationFrame(loop);
   if (onReady) onReady();
 
-  return { setData, setDay, resize };
+  function dispose() {
+    disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+    renderer.dispose(); renderer.forceContextLoss();
+    [renderer.domElement, badge, legend, hint].forEach((n) => n.remove());
+  }
+
+  return { setData, setDay, resize, dispose, hasIntro: false };
 }

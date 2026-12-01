@@ -36,9 +36,10 @@ function follow(day, { animate = false } = {}) {
   const whole = Math.round(day);
   if (whole !== lastWhole) {
     lastWhole = whole;
+    const when = style === "night" ? "at night" : "at dusk";
     $("#photo_caption").innerHTML = started
-      ? `<b>Fig. 2.</b> The village at dusk, day ${whole.toLocaleString()}.`
-      : "<b>Fig. 2.</b> The village at dusk. Press play to start.";
+      ? `<b>Fig. 2.</b> The village ${when}, day ${whole.toLocaleString()}.`
+      : `<b>Fig. 2.</b> The village ${when}. Press play to start.`;
   }
 }
 timeline.on((day) => follow(day));
@@ -46,16 +47,43 @@ timeline.onStart(() => { lastWhole = -1; });
 
 let running = false, queued = false, timer = 0;
 
-// The 3D village is optional: if WebGL or the module fails, the charts still work.
-import("../three/village.js")
-  .then(({ createVillage }) => {
-    const stage = $("#stage");
-    stage.hidden = false;
-    village = createVillage(stage);
-    if (!village) { stage.hidden = true; return; }
-    if (last) { village.setData(last); village.setDay(timeline.day); } else village.setData(null);
-  })
-  .catch((err) => console.warn("3D village unavailable:", err));
+// ---------- the 3D village: "Night" (realistic, default) or "Classic" ----------
+// Optional: if WebGL or a module fails, the charts and figures still work.
+let style = "night", introDone = false;
+try { style = localStorage.getItem("malaria.style") || "night"; } catch (_) { /* storage blocked */ }
+const styleSel = $("#style_sel");
+styleSel.value = style;
+async function mountVillage() {
+  const stage = $("#stage");
+  if (village && village.dispose) village.dispose();
+  village = null;
+  stage.hidden = false;
+  try {
+    if (style === "night") {
+      const { createNightVillage } = await import("../night/night.js");
+      village = createNightVillage(stage);
+    } else {
+      const { createVillage } = await import("../three/village.js");
+      village = createVillage(stage);
+    }
+  } catch (err) { console.warn("3D village unavailable:", err); }
+  if (!village) { stage.hidden = true; return; }
+  if (last) { village.setData(last); village.setDay(timeline.day); } else village.setData(null);
+  lastWhole = -1;
+  armIntro();
+}
+/** The Night style plays its cinematic intro the first time Play is pressed. */
+function armIntro() {
+  timeline.setGate(village && village.hasIntro && !introDone
+    ? () => { introDone = true; return village.playIntro(last ? last.params.net_coverage : 0); }
+    : null);
+}
+styleSel.addEventListener("change", () => {
+  style = styleSel.value;
+  try { localStorage.setItem("malaria.style", style); } catch (_) { /* ignore */ }
+  mountVillage();
+});
+mountVillage();
 
 function render(d) {
   if (village) village.setData(d);

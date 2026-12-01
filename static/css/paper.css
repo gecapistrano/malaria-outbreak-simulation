@@ -635,3 +635,67 @@ body.no-hero .sim-sheet { box-shadow: none; border-top: 0; }
 .team-card .li svg { width: 14px; height: 14px; fill: currentColor; }
 .facts li { grid-template-columns: minmax(110px, max-content) 1fr; }
 .fact-n { white-space: nowrap; }
+
+/* ===================================================================
+   Night village overlays (loading, counts, quality, hut card, intro)
+   =================================================================== */
+.tl-style { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font: 700 11px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tl-style select { padding: 5px 8px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.night-loading {
+  position: absolute; inset: 0; z-index: 6; display: grid; place-items: center;
+  background: #0b0f17; transition: opacity .6s ease;
+}
+.night-loading.done { opacity: 0; pointer-events: none; }
+.nl-box { width: min(320px, 80%); text-align: center; color: #efe6d2; }
+.nl-k { margin: 0 0 12px; font: italic 15px var(--serif); }
+.nl-bar { height: 3px; background: rgba(239, 230, 210, .18); }
+.nl-bar i { display: block; height: 100%; width: 0; background: var(--blood); transition: width .25s; }
+.nl-p { margin: 8px 0 0; font: 400 18px var(--font-mono); letter-spacing: .1em; color: rgba(239, 230, 210, .7); }
+.night-hud {
+  position: absolute; z-index: 3; left: var(--s4); top: var(--s4); max-width: calc(100% - 210px);
+  font: 13px/1.5 var(--serif); color: #efe6d2; text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+.night-hud b { font: 900 17px var(--font-display); }
+.night-hud b.h { color: #9cc3ec; } .night-hud b.s { color: #ff6a5e; } .night-hud b.i { color: #f0c04c; } .night-hud b.r { color: #d79ad0; }
+.night-hud span { font-style: italic; font-size: 12px; color: rgba(239, 230, 210, .8); }
+.night-tools {
+  position: absolute; z-index: 3; right: var(--s4); bottom: var(--s4); display: flex; align-items: center; gap: 2px;
+  font: 700 10.5px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: rgba(239, 230, 210, .75);
+}
+.night-tools span { margin-right: 6px; }
+.night-tools button {
+  cursor: pointer; font: 700 11px var(--serif); padding: 5px 8px; color: #efe6d2; background: rgba(11, 15, 23, .6);
+  border: 1px solid rgba(239, 230, 210, .35); border-radius: 2px;
+}
+.night-tools button[aria-pressed="true"] { background: var(--blood); border-color: var(--blood); }
+.paper .night-legend { bottom: calc(var(--s4) + 34px); }
+.hut-card {
+  position: absolute; z-index: 4; right: var(--s4); top: 70px; width: min(260px, 70%);
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink); box-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+  padding: 12px 14px; font: 14px/1.45 var(--serif);
+}
+.hut-card p { margin: 0 0 6px; }
+.hut-card .hc-k { font: 900 18px var(--font-display); text-transform: uppercase; }
+.hut-card .red { color: var(--blood); }
+.hut-card .hc-back { margin-top: 6px; cursor: pointer; font: 700 11.5px var(--serif); letter-spacing: .1em; text-transform: uppercase; background: none; border: 0; border-bottom: 1px solid var(--blood); color: var(--blood); padding: 2px 0; }
+.intro-veil { position: absolute; inset: 0; z-index: 5; pointer-events: none; transition: opacity .6s; }
+.intro-veil.out { opacity: 0; }
+.intro-veil .lb { position: absolute; left: 0; right: 0; height: 9%; background: #000; }
+.intro-veil .lb.top { top: 0; } .intro-veil .lb.bottom { bottom: 0; }
+.intro-cap {
+  position: absolute; left: 0; right: 0; bottom: 11%; margin: 0; text-align: center;
+  font: italic 17px/1.4 var(--serif); color: #f1e8d6; text-shadow: 0 2px 10px #000;
+}
+.intro-skip {
+  position: absolute; right: var(--s4); top: calc(9% + 10px); pointer-events: auto; cursor: pointer;
+  font: 700 12px var(--serif); letter-spacing: .14em; text-transform: uppercase; color: #f1e8d6;
+  background: rgba(0, 0, 0, .45); border: 1px solid rgba(241, 232, 214, .5); padding: 7px 12px; border-radius: 2px;
+}
+.intro-skip:hover { background: var(--blood); border-color: var(--blood); }
+@media (max-width: 720px) {
+  .night-hud { max-width: calc(100% - 32px); font-size: 12px; }
+  .night-tools span { display: none; }
+  .tl-style { margin-left: 0; }
+}
+.stage.intro-on .night-hud, .stage.intro-on .stage-legend, .stage.intro-on .stage-badge,
+.stage.intro-on .night-tools, .stage.intro-on .hut-card { opacity: 0; pointer-events: none; transition: opacity .4s; }

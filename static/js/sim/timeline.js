@@ -7,6 +7,7 @@ import { reducedMotion } from "../common/motion.js";
 
 export function createTimeline({ range, play, out, speed, season, status }) {
   const listeners = [], startFns = [];
+  let gate = null;
   let started = false;
   const start = () => { if (!started) { started = true; startFns.forEach((fn) => fn()); } };
   let data = null, day = 0, playing = false, raf = 0, last = 0, lastStatus = 0;
@@ -49,6 +50,13 @@ export function createTimeline({ range, play, out, speed, season, status }) {
   function startPlay() {
     if (!data) return;
     start();
+    // a one-off "gate" (the Night village intro) runs before the clock starts
+    if (gate) {
+      const g = gate; gate = null;
+      play.disabled = true;
+      Promise.resolve().then(g).catch((err) => console.warn(err)).finally(() => { play.disabled = false; startPlay(); });
+      return;
+    }
     if (day >= data.params.days) setDay(0, { force: true });
     playing = true;
     play.setAttribute("aria-pressed", "true");
@@ -86,6 +94,8 @@ export function createTimeline({ range, play, out, speed, season, status }) {
       else if (day > d.params.days) day = d.params.days;
       setDay(day, { force: true });
     },
+    /** fn() (may return a promise) runs once, the next time Play is pressed, before the clock starts. */
+    setGate(fn) { gate = fn; },
     /** fn() runs the first time the user plays or scrubs. */
     onStart(fn) { startFns.push(fn); },
     /** Lock or unlock playing and scrubbing (locked until the settings are ready). */

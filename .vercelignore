@@ -1,4 +1,13 @@
-static/assets/
+static/assets/hdri/kloppenheim_02_puresky_1k.hdr
+static/assets/hdri/dikhololo_night_2k.hdr
+static/assets/models/Lantern_01/
+static/assets/textures/reed_roof_04/
+static/assets/characters/animated_human.glb
+static/assets/characters/animated_woman.glb
+static/assets/characters/animated_woman_2.glb
+static/assets/characters/animated_woman_3.glb
+static/assets/characters/character_animated.glb
+static/assets/_*.json
 output/
 tools/
 __pycache__/

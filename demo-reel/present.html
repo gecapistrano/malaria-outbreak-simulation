@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Malaria Outbreak — System Demonstration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #14110e;
+    --ink: #f4efe4;
+    --muted: #b7ab99;
+    --red: #e23b32;
+    --gold: #d7b56d;
+    --line: rgba(244, 239, 228, 0.16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body {
+    font-family: Outfit, sans-serif;
+    background:
+      radial-gradient(900px 520px at 18% 80%, rgba(180, 40, 32, 0.18), transparent 60%),
+      radial-gradient(700px 480px at 78% 20%, rgba(215, 181, 109, 0.08), transparent 55%),
+      var(--bg);
+  }
+  .stage { height: 100vh; display: grid; grid-template-columns: 460px 1280px; gap: 36px; padding: 36px 48px 72px 48px; align-items: center; }
+  header.brand { display: flex; align-items: center; gap: 14px; }
+  header.brand svg { width: 42px; height: 42px; }
+  .brand-name { font-weight: 600; letter-spacing: 0.22em; font-size: 13px; }
+  .brand-sub { color: var(--muted); letter-spacing: 0.16em; font-size: 11px; margin-top: 3px; }
+  .kicker { margin-top: 28px; color: var(--gold); letter-spacing: 0.18em; font-size: 12px; font-weight: 600; }
+  h1 {
+    font-family: Fraunces, serif;
+    font-weight: 560;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: 12px 0 14px;
+    max-width: 440px;
+  }
+  .lede { font-size: 16px; line-height: 1.45; color: #ddd4c4; max-width: 420px; margin: 0; }
+  .pills { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid rgba(226, 59, 50, 0.55);
+    color: #f6d2cf;
+    background: rgba(226, 59, 50, 0.12);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .progress { position: absolute; left: 64px; right: 56px; bottom: 36px; display: flex; align-items: center; gap: 18px; }
+  .bars { display: flex; gap: 8px; width: 420px; }
+  .bars i { height: 4px; flex: 1; border-radius: 4px; background: rgba(244,239,228,0.16); display: block; }
+  .bars i.on { background: var(--red); }
+  .url { color: #8d8272; font-size: 14px; letter-spacing: 0.02em; }
+  .device {
+    width: 1280px;
+    height: 760px;
+    border-radius: 18px;
+    background: #0c0b09;
+    border: 1px solid rgba(244,239,228,0.14);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chrome { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #1c1916; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #3a342c; }
+  .dot:nth-child(1) { background: #e23b32; }
+  .addr { margin-left: 10px; flex: 1; background: #100e0c; color: #b7ab99; border-radius: 8px; font-size: 12px; padding: 5px 10px; }
+  iframe { flex: 1; width: 100%; border: 0; background: #efe6d6; }
+  .callout {
+    position: absolute;
+    right: 520px;
+    bottom: 150px;
+    background: #1c1916;
+    border: 1px solid rgba(215, 181, 109, 0.7);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 15px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .4s ease;
+  }
+  .callout.show { opacity: 1; }
+  .callout b { color: var(--gold); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div>
+      <header class="brand">
+        <svg viewBox="0 -12 60 60" aria-hidden="true"><g fill="#e23b32" stroke="#e23b32"><path d="M22 20c6-1 18-1 30 1 4 1 4 4 0 4-12 1-24-1-30-3z" stroke="none"/><ellipse cx="19" cy="20" rx="6" ry="4.5" stroke="none"/><circle cx="11" cy="19" r="3.4" stroke="none"/><path d="M8 21 L1 25M21 16c2-9 10-14 19-11M24 16c7-6 17-6 24 1M16 24l-6 9M21 25l-1 10M27 24l7 10" fill="none" stroke-width="2.4" stroke-linecap="round"/></g></svg>
+        <div>
+          <div class="brand-name">MALARIA OUTBREAK</div>
+          <div class="brand-sub">SYSTEM DEMONSTRATION · DLSU-D CICS · BCS44</div>
+        </div>
+      </header>
+      <div class="kicker" id="kicker">01 / 08 · WELCOME</div>
+      <h1 id="title">One sick person. A whole village.</h1>
+      <p class="lede" id="lede">This is a live model of malaria moving between people and mosquitoes. Open it in a browser. No install.</p>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="device">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="addr" id="addr">malaria-outbreak-simulation.vercel.app</div></div>
+      <iframe id="app" title="Live site" src="about:blank"></iframe>
+    </div>
+  </div>
+  <div class="callout" id="callout"></div>
+  <div class="progress">
+    <div class="bars" id="bars"></div>
+    <div class="url">malaria-outbreak-simulation.vercel.app</div>
+  </div>
+  <script>
+    const chapters = [
+      { k: "01 / 08", tag: "WELCOME", t: "One sick person. A whole village.", d: "Malaria only moves by a bite. This site asks what happens when one sick person arrives among 500 people and 1,000 mosquitoes.", pills: ["Live model", "No install", "Same code as the paper"], call: "" },
+      { k: "02 / 08", tag: "200 DAYS", t: "Quiet, then it takes off.", d: "For 100 days almost nothing shows. By day 200 there are 59 sick people, and the outbreak is still rising.", pills: ["R₀ = 2.38", "Doubles every 16 days"], call: "A quiet village can already be growing" },
+      { k: "03 / 08", tag: "FOUR YEARS", t: "Immunity ends the wave.", d: "Sick people peak at 67 on day 247. By day 1,500, 411 of about 550 villagers are immune.", pills: ["Peak day 247", "Immunity, not mosquitoes"], call: "One wave, then a low endemic level" },
+      { k: "04 / 08", tag: "BED NETS", t: "What $525 changes.", d: "Treated nets for 6 in 10 homes cut the peak in half and infections by about a third. Even full coverage cannot push R₀ under 1.", pills: ["$3.50 a net", "R₀ 2.38 → 1.67"], call: "Nets delay it. They do not end it alone." },
+      { k: "05 / 08", tag: "HOW IT WORKS", t: "Two populations, one bite.", d: "People are healthy, sick, or immune. Mosquitoes are healthy or infected. Each day both groups update together.", pills: ["Difference equations", "R₀ above 1 grows"], call: "" },
+      { k: "06 / 08", tag: "FINDINGS", t: "The briefing, computed live.", d: "Biting decides whether an outbreak happens. Immunity decides how long it lasts. Killing mosquitoes faster barely changes the human result in this model.", pills: ["Four research questions", "Run any setting"], call: "Bite rate is the threshold" },
+      { k: "07 / 08", tag: "VERIFICATION", t: "Eleven checks, all passing.", d: "The first day matches a hand calculation. People and mosquitoes are conserved. Early growth matches the theory within 0.2 percent.", pills: ["Hand check", "Conservation", "R₀ threshold"], call: "" },
+      { k: "08 / 08", tag: "THE TEAM", t: "Ready to show the room.", d: "Ricafrente, Capistrano, and Lagajino. DLSU-D CICS, BCS44. The numbers on every page come from the same Python model as the paper.", pills: ["Lagajino", "Ricafrente", "Capistrano"], call: "malaria-outbreak-simulation.vercel.app" }
+    ];
+    const bars = document.getElementById("bars");
+    chapters.forEach(() => { const i = document.createElement("i"); bars.appendChild(i); });
+    window.showChapter = function (n) {
+      const c = chapters[n];
+      document.getElementById("kicker").textContent = c.k + "  ·  " + c.tag;
+      document.getElementById("title").textContent = c.t;
+      document.getElementById("lede").textContent = c.d;
+      document.getElementById("pills").innerHTML = c.pills.map(p => `<span class="pill">${p}</span>`).join("");
+      [...bars.children].forEach((el, i) => el.classList.toggle("on", i <= n));
+      const call = document.getElementById("callout");
+      call.innerHTML = c.call ? c.call : "";
+      call.classList.toggle("show", !!c.call);
+    };
+    window.showChapter(0);
+  </script>
+</body>
+</html>

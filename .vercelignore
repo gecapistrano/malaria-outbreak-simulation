@@ -9,3 +9,5 @@ PLAN-night-village.md
 VIDEO_SCRIPT.md
 Procfile
 render.yaml
+.env*
+.vercel/

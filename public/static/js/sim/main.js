@@ -48,6 +48,7 @@ timeline.onStart(() => { lastWhole = -1; });
 let running = false, queued = false, timer = 0;
 
 // ---------- the 3D village: "Night" (realistic, default) or "Classic" ----------
+// Each style is loaded only when chosen (dynamic import), so the page opens fast.
 // Optional: if WebGL or a module fails, the charts and figures still work.
 let style = "night", introDone = false;
 try { style = localStorage.getItem("malaria.style") || "night"; } catch (_) { /* storage blocked */ }
@@ -60,10 +61,10 @@ async function mountVillage() {
   stage.hidden = false;
   try {
     if (style === "night") {
-      const { createNightVillage } = await import("../night/night.js");
+      const { createNightVillage } = await import("../village-night/night.js");
       village = createNightVillage(stage);
     } else {
-      const { createVillage } = await import("../three/village.js");
+      const { createVillage } = await import("../village-classic/village.js");
       village = createVillage(stage);
     }
   } catch (err) { console.warn("3D village unavailable:", err); }

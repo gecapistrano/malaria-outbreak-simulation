@@ -1,4 +1,4 @@
-// Cursor swarm: a few ink-dot mosquitoes (one red "carrier") buzz around the pointer and leave
+// Pointer swarm: a few ink-dot mosquitoes (one red "carrier") buzz around the pointer and leave
 // a short fading trail. Landing hero only, by MASKING rather than fading: the canvas lives
 // inside the hero, which is layered beneath the simulator sheet and the nav. The swarm keeps
 // following the pointer everywhere, so when the pointer moves onto the simulator the mosquitoes

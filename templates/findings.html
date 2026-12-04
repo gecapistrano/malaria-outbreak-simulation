@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{#- "Findings": the paper's four research questions answered live. Numbers are filled in by
+    public/static/js/docs/findings.js from /api/findings; elements with data-k="..." receive them. -#}
 {% block title %}Findings · Malaria Outbreak Simulation{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
 {% macro mini(id, title, fig, caption) -%}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{#- "About": the team, the references used in the paper and the credits. Static text only. -#}
 {% block title %}About · Malaria Outbreak Simulation{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
 {% block content %}
@@ -43,7 +44,7 @@
         <li>Mosquito illustration on the front page: drawn by the team in code (after a reference photo, which is not used).</li>
         <li>Fonts: Playfair Display and VT323 (SIL Open Font License).</li>
         <li>Libraries: three.js (MIT), GSAP (GreenSock standard license), Lenis (MIT).</li>
-        <li>3D assets for the night village: Poly Haven (CC0) and Quaternius characters via Poly Pizza (CC0). The full list with authors is in <code>ASSETS.md</code>.</li>
+        <li>3D assets for the night village: Poly Haven (CC0) and Quaternius characters via Poly Pizza (CC0). The full list with authors is in <code>docs/CREDITS.md</code> file of the project.</li>
       </ul>
     </div>
   </section>

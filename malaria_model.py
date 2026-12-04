@@ -49,6 +49,15 @@
 
  Requirements: Python 3.9+, numpy, matplotlib (scipy optional - used only for
  the RK45 cross-check in the verification step).
+
+ NOTES FOR DEVELOPERS
+   * The website (app.py) imports this file directly, so every number on the site
+     comes from here. Change the science here, never in the JavaScript.
+   * Default values live in the Params class below. The simulator's sliders have
+     their own copy of the defaults in public/static/js/sim/controls.js (DEFAULTS),
+     so update both if you change one.
+   * After any change, run `python malaria_model.py --verify` (11 checks) and
+     `python tests/check_golden.py` (website still matches the paper).
 ===============================================================================
 """
 

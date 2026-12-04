@@ -1,4 +1,17 @@
-"""Record a silent 1080p system demo of the live malaria site."""
+"""Record a silent 1080p demo video of the live website (for presentations and the portfolio).
+
+What it does
+    Opens present.html (a dark "presentation frame" with chapter titles on the left) in a
+    headless Chromium browser, loads the live site inside it, and clicks through every page
+    while Playwright records the screen. The raw .webm video is saved in _raw/ (git-ignored).
+
+Usage
+    pip install playwright && playwright install chromium
+    python scripts/demo-video/record.py
+
+To change the video, edit the chapter steps in main() (wait times are in milliseconds) and
+the chapter titles in present.html. SITE below is the address that gets recorded.
+"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -21,6 +34,8 @@ def main():
         page.goto(ROOT.joinpath("present.html").as_uri())
         page.wait_for_timeout(600)
 
+        # Helpers: chapter(n) switches the title card in present.html, go(path) loads a page
+        # of the site in the frame, and site() is used to click things inside that frame.
         def chapter(n):
             page.evaluate("(n) => showChapter(n)", n)
 

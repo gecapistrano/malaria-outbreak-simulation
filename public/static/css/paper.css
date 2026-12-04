@@ -1,5 +1,5 @@
 /* ===================================================================
-   Newspaper theme (scoped to body.paper; the home page for now).
+   Newspaper theme, used on every page (base.html sets <body class="paper">).
    One palette everywhere: ink, paper, ONE red, faded print colours.
    =================================================================== */
 body.paper {

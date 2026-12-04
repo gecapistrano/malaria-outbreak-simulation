@@ -1,6 +1,12 @@
 // The settings form: read/write values, plain-language value labels, "default" ticks,
 // per-setting reset, scenario presets and the "show technical terms" switch.
 // Default values and presets are the paper's (Table 2 and the Table 10 scenarios).
+//
+// To add a new setting:
+//   1. add the input (with a matching id) to templates/index.html,
+//   2. add its default to DEFAULTS and send it in readParams() below,
+//   3. accept it in app.py (params_from / LIMITS) and use it in malaria_model.py (Params).
+// DEFAULTS must match the Params class in malaria_model.py.
 
 const $ = (s) => document.querySelector(s);
 const DAILY_MALARIA_DEATH = 0.00016123; // delta in malaria_model.py
@@ -10,6 +16,7 @@ export const DEFAULTS = {
   nets: 0, net_type: "treated", relapse: false, seasonal: false,
 };
 
+// The situation buttons ("Basic 200 days", "Relapse", ...). Missing keys use DEFAULTS.
 export const PRESETS = {
   base200: {},
   base1500: { days: 1500 },

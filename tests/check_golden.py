@@ -1,21 +1,32 @@
 #!/usr/bin/env python3
-"""Guard for the UI redesign: the website must keep producing the paper's numbers.
+"""Regression check: the website must keep producing the exact numbers in the paper.
 
-    python tools/golden.py --save   # record API output for the six Table 10 scenarios
-    python tools/golden.py          # compare current API output with the record
+How it works
+    It calls the website's own API (/api/simulate, /api/sensitivity, /api/verify) for the
+    paper's scenarios (Table 10) and compares every number with a saved copy in
+    tests/golden_api.json ("golden snapshot").
 
-Only the presentation layer may change, so any difference here is a bug.
+Usage (from the project folder)
+    python tests/check_golden.py          # compare: prints IDENTICAL or DIFFERENT
+    python tests/check_golden.py --save   # overwrite the snapshot with the current output
+
+When to use it
+    Run it after ANY change. Changing the look of the site (HTML, CSS, JavaScript) should
+    never change a number, so DIFFERENT after a design change means something broke.
+    Only use --save when you changed the model on purpose (for example new default values
+    in malaria_model.py) and you have checked that the new numbers are correct.
 """
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.dirname(HERE))  # so "import app" finds app.py in the project folder
 import app  # noqa: E402
 
 GOLDEN = os.path.join(HERE, "golden_api.json")
 BASE = {"days": 1500}
+# Each entry is the JSON body sent to /api/simulate (missing keys use the model defaults).
 SCENARIOS = {
     "basic_200": {"days": 200},
     "basic_1500": BASE,

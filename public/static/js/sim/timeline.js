@@ -1,5 +1,5 @@
 // Shared simulation clock. Play / pause / scrub / speed; every listener (charts, table,
-// and the 3D village in phase 2) receives the same fractional day.
+// and the 3D village) receives the same fractional day, e.g. 12.4 = 40% of the way into day 13.
 // Keys: Space = play/pause (on the scrubber or play button), ←/→ = 1 day, Shift+←/→ = 30 days.
 
 import { stateAt, roundParts, seasonAt, fmt } from "../common/format.js";

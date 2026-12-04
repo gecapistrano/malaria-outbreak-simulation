@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{#- Home page: the newspaper hero (partials/hero.html) followed by the simulator.
+    The ids in this file (#days, #beta, #stage, #c_humans, #kpis, #tbl, ...) are what the
+    JavaScript in public/static/js/sim/ looks for, so keep them if you change the markup.
+    Macros below build the repeated pieces: info tooltips, segmented choices, sliders,
+    icons and the situation (scenario) buttons. -#}
 {% block title %}Malaria Outbreak Simulation{% endblock %}
 {% block head %}
 <script type="importmap">
@@ -60,7 +65,7 @@
 {%- endmacro %}
 
 {% block content %}
-{% include "_hero.html" %}
+{% include "partials/hero.html" %}
 
 <!-- ================= THE SIMULATOR (slides up over the hero) ================= -->
 <div class="sim-sheet" id="sim">
@@ -241,6 +246,6 @@
 <script src="{{ url_for('static', filename='vendor/gsap/MotionPathPlugin.min.js') }}" defer></script>
 <script src="{{ url_for('static', filename='vendor/lenis/lenis.min.js') }}" defer></script>
 <script type="module" src="{{ url_for('static', filename='js/hero/hero.js') }}"></script>
-<script src="{{ url_for('static', filename='js/common/cursor.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/hero/pointer-swarm.js') }}" defer></script>
 <script type="module" src="{{ url_for('static', filename='js/sim/main.js') }}"></script>
 {% endblock %}

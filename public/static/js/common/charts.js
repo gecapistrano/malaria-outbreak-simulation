@@ -1,6 +1,10 @@
-// SVG line chart (grown from lineChart() of the original page) that MORPHS between results:
+// SVG line chart that MORPHS between results:
 // old and new series are resampled onto the new x grid and tweened, together with the
 // axis ranges. Also draws a day cursor (driven by the simulator timeline) and a hover tooltip.
+//
+// Usage: const chart = createChart(figureElement, { onSeek, digits, height });
+//        chart.setData(...) then chart.setReveal(day) / chart.setCursor(day) as the clock moves.
+// Line colours and dash styles come from palette.js (which reads them from css/tokens.css).
 
 import { fmt, interp } from "./format.js";
 import { tween, DUR } from "./motion.js";

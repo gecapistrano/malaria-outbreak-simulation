@@ -1,8 +1,15 @@
-output/
+# Python
 __pycache__/
 *.pyc
-.venv/
 venv/
-.vercel/
-.vercel
+.venv/
+
+# Created when you run `python malaria_model.py` (CSV tables and PNG graphs)
+output/
+
+# Raw screen recordings made by scripts/demo-video/record.py
+scripts/demo-video/_raw/
+
+# Local secrets and the Vercel CLI project link (never commit these)
 .env*
+.vercel/

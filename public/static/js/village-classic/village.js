@@ -1,7 +1,11 @@
-// The "living village": a 3D dusk scene whose villagers and mosquitoes follow the
-// simulated time series day by day.
+// "Classic" style of the 3D village (Style menu): a light, low-poly dusk scene whose villagers
+// and mosquitoes follow the simulated time series day by day. It needs no downloaded assets,
+// so it is also the quick option for slow computers. The default style is ../village-night/.
 //
-// Mapping to the model (see plan):
+// Both styles share the same contract, used by sim/main.js:
+//   setData(result) / setDay(day) / resize() / dispose()
+//
+// Mapping to the model:
 //   villagers   1 figure = 1 person; visible = round(N(t)); states from H,S,I,R rounded by
 //               largest remainder. Agents keep fixed bands [immune | remission | sick | healthy]
 //               by index, so they change state steadily (sick -> immune, healthy -> sick).

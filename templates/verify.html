@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{#- "Verification": runs the model's 11 checks through /api/verify.
+    The list is built by public/static/js/docs/verify.js. -#}
 {% block title %}Verification · Malaria Outbreak Simulation{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/docs.css') }}">{% endblock %}
 {% block content %}

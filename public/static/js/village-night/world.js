@@ -7,7 +7,7 @@
 
 import * as THREE from "three";
 import { canvasTexture, glowTexture, rng } from "./assets.js";
-import { createRain } from "../three/swarm.js";
+import { createRain } from "../village-classic/swarm.js";
 
 export const CAMERA_AZ = 0.75;                 // overview camera direction (radians from +z)
 export const POND = { x: -24, z: 9, r: 6.5 };

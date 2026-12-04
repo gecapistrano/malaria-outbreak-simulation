@@ -1,22 +1,14 @@
-public/static/assets/hdri/kloppenheim_02_puresky_1k.hdr
-public/static/assets/hdri/dikhololo_night_2k.hdr
-public/static/assets/models/Lantern_01/
-public/static/assets/textures/reed_roof_04/
-public/static/assets/characters/animated_human.glb
-public/static/assets/characters/animated_woman.glb
-public/static/assets/characters/animated_woman_2.glb
-public/static/assets/characters/animated_woman_3.glb
-public/static/assets/characters/character_animated.glb
-public/static/assets/_*.json
-output/
-tools/
+# Files Vercel does not need to run the website.
+# Leaving them out keeps every deployment small and fast.
 __pycache__/
 *.pyc
 venv/
 .venv/
-PLAN-night-village.md
-VIDEO_SCRIPT.md
-Procfile
-render.yaml
+output/
 .env*
 .vercel/
+
+# Developer-only folders (tests, documentation, video recording script)
+tests/
+docs/
+scripts/

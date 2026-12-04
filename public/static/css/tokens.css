@@ -1,4 +1,7 @@
-/* Design tokens: night theme, colourblind-safe compartment colours (Okabe-Ito based).
+/* Design tokens: fonts, spacing, sizes and colours used by every other stylesheet.
+   Change a colour or size HERE and it updates everywhere. paper.css overrides some of them
+   for the newspaper look.
+   Group colours are colourblind-safe (Okabe-Ito based).
    Every compartment also has a line style / shape, so colour is never the only cue. */
 @font-face {
   font-family: "Playfair Display";

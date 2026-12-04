@@ -1,4 +1,5 @@
-// Thin wrappers around the Flask endpoints (unchanged API, see app.py).
+// Thin wrappers around the Flask JSON endpoints (documented at the top of app.py).
+// Every page talks to the server only through this file.
 
 export async function simulate(params) {
   const r = await fetch("/api/simulate", {

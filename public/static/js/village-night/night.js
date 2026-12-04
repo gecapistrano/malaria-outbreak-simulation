@@ -129,6 +129,8 @@ export function createNightVillage(container, { onReady } = {}) {
   function el(tag, cls, html) { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; return n; }
 
   // ---------- quality ----------
+  // "auto" starts on High and drops to Low if the frame rate stays poor. The choice is saved in
+  // localStorage, and ?quality=low|high in the URL overrides it (handy for testing).
   let qMode = "auto", quality = "high";
   try { qMode = localStorage.getItem("malaria.quality") || "auto"; } catch (_) { /* storage blocked */ }
   const qUrl = new URLSearchParams(location.search).get("quality");

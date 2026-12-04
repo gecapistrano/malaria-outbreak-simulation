@@ -1,17 +1,32 @@
 #!/usr/bin/env python3
 """
-Malaria Model - demo web site (Flask)
--------------------------------------
-Runs the SAME model code as the paper (malaria_model.py) behind a small web page.
+Malaria Outbreak Simulation - web server (Flask)
+------------------------------------------------
+Serves the website and a small JSON API. All the science lives in malaria_model.py
+(the same code used for the paper); this file only turns web requests into model
+calls and model results into JSON.
 
     pip install -r requirements.txt
     python app.py            -> open http://127.0.0.1:5000
 
-Endpoints
-    GET  /                 the demo page (templates/index.html)
-    POST /api/simulate     run one simulation, returns JSON time series + summary
-    GET  /api/sensitivity  sweep one parameter (beta, iota, gamma, mb, md)
+Pages (HTML files in templates/)
+    GET  /                 the simulator (index.html)
+    GET  /model            "How it works" (model.html)
+    GET  /findings         answers to the paper's research questions (findings.html)
+    GET  /verify           the 11 verification checks (verify.html)
+    GET  /about            team and sources (about.html)
+
+API (called by the JavaScript in public/static/js/common/api.js)
+    POST /api/simulate     run one simulation; body = settings as JSON
+    GET  /api/sensitivity  sweep one setting (?param=beta|iota|gamma|mb|md)
+    GET  /api/findings     everything the Findings page shows (computed once, cached)
     GET  /api/verify       run the 11 verification tests
+
+Deployment: Vercel finds the `app` object below automatically (no vercel.json needed)
+and serves public/static/ from its CDN.
+
+Adding a page: create templates/<name>.html that extends base.html, add a route below,
+and add a link in the nav in templates/base.html.
 """
 import functools
 import math
@@ -37,10 +52,17 @@ LIMITS = {
     "Im0": (0, 1000000), "net_coverage": (0.0, 1.0),
     "p_relapse": (0.0, 1.0), "relapse_rate": (0.0, 1.0),
 }
+# Names of every numeric setting the model accepts (read from the Params dataclass).
 NUMERIC = {f.name for f in fields(mm.Params) if f.type in ("float", "int")}
 
 
 def params_from(data: dict) -> mm.Params:
+    """Build model settings from user input (JSON body or query string).
+
+    Starts from the paper's defaults and only overrides keys it recognises. Numbers are
+    clamped to LIMITS, so bad or extreme input can never crash or slow the server.
+    Unknown keys and values that are not numbers are ignored.
+    """
     p = mm.Params()
     for key, val in data.items():
         if key in ("relapse", "seasonal"):
@@ -62,6 +84,11 @@ def params_from(data: dict) -> mm.Params:
 
 
 def downsample(res: dict, max_points: int = 800) -> dict:
+    """Keep at most `max_points` evenly spaced days of each time series.
+
+    A 5,000-day run would otherwise send 5,000 points per line to the browser; 800 is
+    more than enough for a smooth chart and keeps the response small.
+    """
     n = len(res["t"])
     idx = np.unique(np.linspace(0, n - 1, min(n, max_points)).round().astype(int))
     keys = ("t", "H", "S", "I", "R", "N", "Hm", "Im", "M", "cum_infections",
@@ -69,8 +96,12 @@ def downsample(res: dict, max_points: int = 800) -> dict:
     return {k: np.round(res[k][idx], 4).tolist() for k in keys}
 
 
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
 @app.route("/")
 def index():
+    """The simulator. The paper's default settings are passed to the template."""
     return render_template("index.html", defaults=mm.Params().__dict__)
 
 
@@ -95,8 +126,16 @@ def about():
     return render_template("about.html")
 
 
+# ---------------------------------------------------------------------------
+# JSON API
+# ---------------------------------------------------------------------------
 @app.post("/api/simulate")
 def api_simulate():
+    """Run one simulation.
+
+    Returns the time series for the charts and the 3D village ("series"), the summary
+    numbers for the stat boxes ("summary"), R0, the bed-net cost and ~11 table rows.
+    """
     p = params_from(request.get_json(force=True, silent=True) or {})
     res = mm.simulate(p)
     s = mm.summarize(res)
@@ -123,6 +162,10 @@ def api_simulate():
 
 @app.get("/api/sensitivity")
 def api_sensitivity():
+    """Run the model once per preset value of one setting (used by the Findings page).
+
+    Any other query parameters (e.g. ?days=1500) change the base settings of every run.
+    """
     name = request.args.get("param", "beta")
     presets = {
         "beta": [0.06, 0.09, 0.12, 0.15, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48],
@@ -220,10 +263,12 @@ def api_findings():
 
 @app.get("/api/verify")
 def api_verify():
+    """Run the model's 11 self-checks (Table 6 of the paper) and report pass/fail."""
     tests = mm.verify(verbose=False)
     return jsonify({"tests": tests, "all_passed": all(t["passed"] for t in tests)})
 
 
+# Local development server. (On Vercel this block does not run.)
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)

@@ -25,6 +25,7 @@ One sick person arrives in a village of 500 people and 1,000 mosquitoes. You pic
 10. [Future improvements](#future-improvements)
 11. [Team](#team)
 12. [Credits](#credits)
+13. [License](#license)
 
 ---
 
@@ -251,3 +252,7 @@ Ideas for anyone who wants to continue the project:
 - **3D assets:** Poly Haven and Quaternius (CC0, public domain).
 
 The full list with authors and links is in [`docs/CREDITS.md`](docs/CREDITS.md).
+
+## License
+
+The project's own code is released under the [MIT License](LICENSE): you may use, change and share it, as long as you keep the copyright notice. Third-party libraries, fonts and 3D assets keep their own licenses, listed in [`docs/CREDITS.md`](docs/CREDITS.md).
